@@ -19,12 +19,22 @@ class AssignmentController extends Controller
         $data = $request->validate($this->rules());
         $data['created_by'] = $request->user()->id;
 
-        return response()->json(['assignment' => Assignment::create($data)], 201);
+        $assignment = Assignment::create($data);
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.assignments.page')->with('success', 'Penugasan dibuat.');
+        }
+
+        return response()->json(['assignment' => $assignment], 201);
     }
 
     public function update(Request $request, Assignment $assignment)
     {
         $assignment->update($request->validate($this->rules()));
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.assignments.page')->with('success', 'Penugasan diperbarui.');
+        }
 
         return response()->json(['assignment' => $assignment]);
     }
@@ -32,6 +42,10 @@ class AssignmentController extends Controller
     public function destroy(Assignment $assignment)
     {
         $assignment->update(['status' => 'cancelled']);
+
+        if (! request()->expectsJson()) {
+            return redirect()->route('hrd.assignments.page')->with('success', 'Penugasan dibatalkan.');
+        }
 
         return response()->json(['message' => 'Penugasan dibatalkan.']);
     }

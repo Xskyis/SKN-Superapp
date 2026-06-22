@@ -39,6 +39,10 @@ class EmployeeFaceReferenceController extends Controller
             'face_registered_at' => $employee->face_registered_at,
         ]);
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.employees.index')->with('success', 'Foto referensi wajah tersimpan.');
+        }
+
         return response()->json([
             'message' => 'Foto referensi wajah tersimpan.',
             'employee' => $employee->fresh(),

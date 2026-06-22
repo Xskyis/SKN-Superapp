@@ -8,9 +8,12 @@ use App\Models\JobClass;
 use App\Models\User;
 use App\Models\WorkLocation;
 use App\Services\AuditLogService;
+use App\Services\FaceRecognitionService;
+use App\Services\R2StorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class EmployeeController extends Controller
 {
@@ -41,11 +44,11 @@ class EmployeeController extends Controller
         return view('hrd.pegawai', compact('employees', 'masters'));
     }
 
-    public function store(Request $request, AuditLogService $audit)
+    public function store(Request $request, AuditLogService $audit, R2StorageService $storage, FaceRecognitionService $face)
     {
         $data = $request->validate($this->rules());
 
-        $employee = DB::transaction(function () use ($data, $audit) {
+        $employee = DB::transaction(function () use ($data, $audit, $storage, $face) {
             $user = null;
             if (! empty($data['create_user'])) {
                 $user = User::create([
@@ -72,8 +75,35 @@ class EmployeeController extends Controller
 
             $audit->record('employee.created', $employee, null, $employee->toArray());
 
+            if (! empty($data['face_photo'])) {
+                $path = $storage->putUploadedFile($data['face_photo'], 'employees/reference-faces/'.$employee->nik);
+                $enroll = $face->enroll($data['face_photo']);
+                $embedding = $enroll['embedding'] ?? $enroll['face_embedding'] ?? $enroll['data']['embedding'] ?? null;
+
+                if (! is_array($embedding)) {
+                    throw ValidationException::withMessages([
+                        'face_photo' => 'AI tidak mengembalikan face embedding yang valid.',
+                    ]);
+                }
+
+                $employee->update([
+                    'reference_face_photo_path' => $path,
+                    'face_embedding' => $embedding,
+                    'face_registered_at' => now(),
+                ]);
+
+                $audit->record('employee.face_reference.enrolled', $employee, null, [
+                    'reference_face_photo_path' => $path,
+                    'face_registered_at' => $employee->face_registered_at,
+                ]);
+            }
+
             return $employee;
         });
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.employees.index')->with('success', 'Pegawai dibuat.');
+        }
 
         return response()->json(['message' => 'Pegawai dibuat.', 'employee' => $employee->load(['department', 'jobClass', 'workLocation'])], 201);
     }
@@ -93,6 +123,10 @@ class EmployeeController extends Controller
 
         $audit->record('employee.updated', $employee, $before, $employee->fresh()->toArray());
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.employees.index')->with('success', 'Pegawai diperbarui.');
+        }
+
         return response()->json(['message' => 'Pegawai diperbarui.', 'employee' => $employee->load(['department', 'jobClass', 'workLocation'])]);
     }
 
@@ -102,6 +136,10 @@ class EmployeeController extends Controller
         $employee->update(['status' => 'inactive']);
         $employee->delete();
         $audit->record('employee.deleted', $employee, $before, ['deleted' => true]);
+
+        if (! request()->expectsJson()) {
+            return redirect()->route('hrd.employees.index')->with('success', 'Pegawai dinonaktifkan.');
+        }
 
         return response()->json(['message' => 'Pegawai dinonaktifkan.']);
     }
@@ -119,8 +157,9 @@ class EmployeeController extends Controller
             'employment_type' => ['nullable', 'in:production_shift,office'],
             'status' => ['nullable', 'in:active,inactive,suspended'],
             'create_user' => ['nullable', 'boolean'],
-            'login_email' => ['nullable', 'email', 'unique:users,email'],
-            'password' => ['nullable', 'string', 'min:6'],
+            'login_email' => ['nullable', 'required_if:create_user,1', 'email', 'unique:users,email'],
+            'password' => ['nullable', 'required_if:create_user,1', 'string', 'min:6'],
+            'face_photo' => ['nullable', 'image', 'max:5120'],
         ];
     }
 }

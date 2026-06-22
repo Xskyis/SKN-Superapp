@@ -2,280 +2,315 @@
 
 @section('title', 'Dashboard HRD - SKN Superapp')
 
+@php
+    $statusLabels = [
+        'present' => 'Hadir',
+        'late' => 'Terlambat',
+        'permission' => 'Izin',
+        'leave' => 'Cuti',
+        'sick' => 'Sakit',
+        'field_duty' => 'Tugas Luar',
+        'absent' => 'Tidak Hadir',
+        'rejected_face' => 'Ditolak Wajah',
+        'rejected_location' => 'Ditolak Lokasi',
+        'outside_radius' => 'Di Luar Radius',
+    ];
+
+    $leaveTypeLabels = [
+        'permission' => 'Izin',
+        'leave' => 'Cuti',
+        'sick' => 'Sakit',
+    ];
+
+    $totalBreakdown = collect($attendanceBreakdown ?? [])->sum('value');
+@endphp
+
 @section('content')
-<div class="max-w-6xl mx-auto space-y-6">
-    
-    <!-- Header Area -->
-    <div class="flex items-end justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-ink mb-1">Dashboard HRD</h1>
-            <p class="text-muted">Ringkasan kondisi organisasi & status tenaga kerja.</p>
+<div class="w-full max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-2">Pusat kontrol HRD</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink mb-1">Dashboard HRD</h1>
+            <p class="text-sm sm:text-base text-muted max-w-3xl">
+                Pantau absensi wajah dan lokasi, pengajuan pegawai, tugas luar, serta rekap lembur approved yang diteruskan ke Keuangan.
+            </p>
         </div>
-        <div class="flex items-center gap-3">
-            <div class="flex items-center gap-2 bg-surface border border-hairline px-4 py-2.5 rounded-xl text-sm font-medium text-ink shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                24 Okt 2023
-            </div>
-            <button class="flex items-center gap-2 bg-surface border border-brand-600 text-brand-600 px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-brand-50 transition-colors shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                Ekspor Laporan
+
+        <form method="GET" action="{{ route('hrd.dashboard') }}" class="bg-surface border border-hairline rounded-2xl p-3 shadow-sm grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2 w-full xl:w-auto">
+            <label class="sr-only" for="start_date">Tanggal mulai</label>
+            <input id="start_date" type="date" name="start_date" value="{{ $stats['start_date'] ?? now()->toDateString() }}" class="bg-canvas border border-hairline rounded-xl px-3 py-2.5 text-sm text-ink focus:ring-2 focus:ring-brand-500 outline-none">
+            <label class="sr-only" for="end_date">Tanggal selesai</label>
+            <input id="end_date" type="date" name="end_date" value="{{ $stats['end_date'] ?? now()->toDateString() }}" class="bg-canvas border border-hairline rounded-xl px-3 py-2.5 text-sm text-ink focus:ring-2 focus:ring-brand-500 outline-none">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-brand-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+                Filter
             </button>
-        </div>
+            <a href="{{ route('hrd.dashboard.export', ['start_date' => $stats['start_date'] ?? now()->toDateString(), 'end_date' => $stats['end_date'] ?? now()->toDateString()]) }}" class="inline-flex items-center justify-center gap-2 bg-surface border border-brand-600 text-brand-600 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-50 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                CSV
+            </a>
+        </form>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-4 gap-6">
-        <!-- Total Pegawai -->
-        <div class="bg-surface rounded-2xl p-6 shadow-sm border border-hairline flex flex-col justify-between h-40">
-            <div class="flex items-start justify-between">
-                <div class="w-12 h-12 rounded-xl bg-brand-50 flex items-center justify-center text-brand-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <div class="flex items-center gap-1 text-success text-sm font-semibold">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                    +2.4%
-                </div>
-            </div>
-            <div>
-                <p class="text-sm font-medium text-muted mb-1">Total Pegawai</p>
-                <p class="text-4xl font-bold text-ink num">150</p>
-            </div>
-        </div>
-
-        <!-- Hadir Hari Ini -->
-        <div class="bg-surface rounded-2xl p-6 shadow-sm border border-hairline flex flex-col justify-between h-40">
-            <div class="flex items-start justify-between">
-                <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-success">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
-                </div>
-                <span class="px-2.5 py-1 bg-green-50 text-success text-xs font-bold rounded border border-green-100">AKTIF</span>
-            </div>
-            <div>
-                <p class="text-sm font-medium text-muted mb-1">Hadir Hari Ini</p>
-                <p class="text-4xl font-bold text-ink num">142</p>
-            </div>
-        </div>
-
-        <!-- Cuti/Izin -->
-        <div class="bg-surface rounded-2xl p-6 shadow-sm border border-hairline flex flex-col justify-between h-40">
-            <div class="flex items-start justify-between">
-                <div class="w-12 h-12 rounded-xl bg-yellow-50 flex items-center justify-center text-warning">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-                </div>
-                <span class="px-2.5 py-1 bg-yellow-50 text-warning text-xs font-bold rounded border border-yellow-100">TIDAK BERTUGAS</span>
-            </div>
-            <div>
-                <p class="text-sm font-medium text-muted mb-1">Cuti/Izin</p>
-                <p class="text-4xl font-bold text-ink num">5</p>
-            </div>
-        </div>
-
-        <!-- Pengajuan Menunggu -->
-        <div class="bg-surface rounded-2xl p-6 shadow-sm border border-hairline flex flex-col justify-between h-40 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-red-50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4"></div>
-            <div class="flex items-start justify-between relative z-10">
-                <div class="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-danger border border-red-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="14" y2="18"/><line x1="12" x2="12" y1="12" y2="12.01"/></svg>
-                </div>
-                <span class="px-2.5 py-1 bg-red-50 text-danger text-xs font-bold rounded border border-red-100">PERLU TINDAKAN</span>
-            </div>
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 bg-ink text-white rounded-2xl p-5 sm:p-6 shadow-sm overflow-hidden relative">
             <div class="relative z-10">
-                <p class="text-sm font-medium text-muted mb-1">Pengajuan Menunggu</p>
-                <div class="flex items-center gap-3">
-                    <p class="text-4xl font-bold text-ink num">3</p>
-                    <span class="px-2 py-0.5 bg-danger text-white text-[10px] font-bold rounded-full">Baru</span>
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-bold uppercase tracking-wider">Periode</span>
+                    <span class="text-sm font-semibold">{{ $stats['period_label'] ?? '-' }}</span>
                 </div>
+                <h2 class="text-xl sm:text-2xl font-bold mb-2">Alur wajib HRD sesuai soal terlihat di satu tempat.</h2>
+                <p class="text-white/75 text-sm sm:text-base max-w-3xl">
+                    Pegawai absen memakai wajah dan lokasi, HRD memeriksa anomali serta menyetujui atau menolak cuti, sakit, izin, dan lembur. Rekap hadir serta lembur approved menjadi bahan untuk role Keuangan.
+                </p>
             </div>
         </div>
-    </div>
 
-    <!-- Middle Section: Chart & Table -->
-    <div class="grid grid-cols-12 gap-6">
-        
-        <!-- Chart Area -->
-        <div class="col-span-4 bg-surface rounded-2xl p-6 shadow-sm border border-hairline">
-            <div class="flex items-center justify-between mb-8">
-                <h3 class="font-bold text-ink text-lg">Ringkasan Kehadiran</h3>
-                <button class="text-muted hover:text-ink"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+        <div class="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="text-sm font-semibold text-muted mb-1">Lembur approved diteruskan</div>
+            <div class="flex items-end gap-2">
+                <div class="text-4xl font-bold text-ink num">{{ number_format($stats['approved_overtime_hours'] ?? 0, 2, ',', '.') }}</div>
+                <div class="pb-1 text-sm font-semibold text-muted">jam</div>
             </div>
-            
-            <div class="flex justify-center mb-8 relative">
-                <!-- Circular Chart Mockup -->
-                <div class="w-48 h-48 rounded-full border-[16px] border-hairline relative">
-                    <!-- Segment 1: Tepat Waktu (Green) - ~85% -->
-                    <div class="absolute inset-[-16px] rounded-full border-[16px] border-transparent border-t-success border-r-success border-b-success transform rotate-45"></div>
-                    <!-- Segment 2: Terlambat (Yellow) - ~10% -->
-                    <div class="absolute inset-[-16px] rounded-full border-[16px] border-transparent border-l-warning transform -rotate-45" style="clip-path: polygon(0 0, 50% 0, 50% 50%, 0 50%);"></div>
-                    <!-- Segment 3: Tugas Luar (Blue) - ~5% -->
-                    <div class="absolute inset-[-16px] rounded-full border-[16px] border-transparent border-l-info transform -rotate-[75deg]" style="clip-path: polygon(0 0, 50% 0, 50% 50%, 0 50%);"></div>
-                    
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span class="text-4xl font-bold text-ink num">142</span>
-                        <span class="text-sm font-medium text-muted">Hadir</span>
-                    </div>
+            <p class="text-xs text-muted mt-3">HRD hanya memvalidasi. Perhitungan nominal honor lembur tetap di role Keuangan.</p>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <a href="{{ route('hrd.employees.index') }}" class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 shadow-sm hover:border-brand-200 hover:bg-brand-50/30 transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-3">Pegawai aktif</div>
+            <div class="text-3xl font-bold text-ink num">{{ number_format($stats['total_employees'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null]) }}" class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 shadow-sm hover:border-green-200 hover:bg-green-50/40 transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-3">Masuk</div>
+            <div class="text-3xl font-bold text-ink num">{{ number_format($stats['present'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'late']) }}" class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 shadow-sm hover:border-yellow-200 hover:bg-yellow-50/40 transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-3">Terlambat</div>
+            <div class="text-3xl font-bold text-ink num">{{ number_format($stats['late'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'field_duty']) }}" class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 shadow-sm hover:border-cyan-200 hover:bg-cyan-50/40 transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-3">Tugas luar</div>
+            <div class="text-3xl font-bold text-ink num">{{ number_format($stats['field_duty'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.verifications.page') }}" class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 shadow-sm hover:border-red-200 hover:bg-red-50/40 transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-3">Pending approval</div>
+            <div class="text-3xl font-bold text-ink num">{{ number_format($stats['pending_requests'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+    </section>
+
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'permission']) }}" class="bg-surface border border-hairline rounded-2xl p-4 shadow-sm hover:bg-canvas transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-2">Izin</div>
+            <div class="text-2xl font-bold text-ink num">{{ number_format($stats['permission'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'leave']) }}" class="bg-surface border border-hairline rounded-2xl p-4 shadow-sm hover:bg-canvas transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-2">Cuti</div>
+            <div class="text-2xl font-bold text-ink num">{{ number_format($stats['leave'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'sick']) }}" class="bg-surface border border-hairline rounded-2xl p-4 shadow-sm hover:bg-canvas transition-colors">
+            <div class="text-xs font-bold text-muted uppercase tracking-widest mb-2">Sakit</div>
+            <div class="text-2xl font-bold text-ink num">{{ number_format($stats['sick'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'rejected_face']) }}" class="bg-surface border border-red-100 rounded-2xl p-4 shadow-sm hover:bg-red-50 transition-colors">
+            <div class="text-xs font-bold text-red-600 uppercase tracking-widest mb-2">Ditolak wajah</div>
+            <div class="text-2xl font-bold text-ink num">{{ number_format($stats['rejected_face'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['date' => $stats['start_date'] ?? null, 'status' => 'rejected_location']) }}" class="bg-surface border border-red-100 rounded-2xl p-4 shadow-sm hover:bg-red-50 transition-colors">
+            <div class="text-xs font-bold text-red-600 uppercase tracking-widest mb-2">Ditolak lokasi</div>
+            <div class="text-2xl font-bold text-ink num">{{ number_format($stats['rejected_location'] ?? 0, 0, ',', '.') }}</div>
+        </a>
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 lg:gap-6">
+        <div class="xl:col-span-4 bg-surface border border-hairline rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h2 class="text-lg font-bold text-ink">Komposisi Absensi</h2>
+                    <p class="text-sm text-muted">Data periode terpilih</p>
                 </div>
+                <a href="{{ route('hrd.attendances.page') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">Detail</a>
             </div>
 
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div class="w-2.5 h-2.5 rounded-full bg-success"></div>
-                        <span class="text-sm font-medium text-muted">Tepat Waktu</span>
+                @foreach ($attendanceBreakdown as $item)
+                    @php
+                        $percent = $totalBreakdown > 0 ? round(($item['value'] / $totalBreakdown) * 100) : 0;
+                    @endphp
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-2">
+                            <span class="text-sm font-semibold text-ink">{{ $item['label'] }}</span>
+                            <span class="text-sm font-bold text-muted num">{{ number_format($item['value'], 0, ',', '.') }}</span>
+                        </div>
+                        <div class="h-2.5 rounded-full bg-canvas overflow-hidden">
+                            <div class="h-full {{ $item['class'] }} rounded-full" style="width: {{ $percent }}%"></div>
+                        </div>
                     </div>
-                    <span class="font-bold text-ink num">120</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div class="w-2.5 h-2.5 rounded-full bg-warning"></div>
-                        <span class="text-sm font-medium text-muted">Terlambat</span>
-                    </div>
-                    <span class="font-bold text-ink num">12</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <div class="w-2.5 h-2.5 rounded-full bg-info"></div>
-                        <span class="text-sm font-medium text-muted">Tugas Luar</span>
-                    </div>
-                    <span class="font-bold text-ink num">10</span>
-                </div>
+                @endforeach
             </div>
         </div>
 
-        <!-- Table Area -->
-        <div class="col-span-8 bg-surface rounded-2xl p-0 shadow-sm border border-hairline flex flex-col">
-            <div class="flex items-center justify-between p-6 border-b border-hairline">
-                <h3 class="font-bold text-ink text-lg">Antrian Verifikasi</h3>
-                <a href="#" class="text-sm font-semibold text-brand-600 hover:text-brand-700">Lihat Semua</a>
+        <div class="xl:col-span-8 bg-surface border border-hairline rounded-2xl shadow-sm overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-5 sm:p-6 border-b border-hairline">
+                <div>
+                    <h2 class="text-lg font-bold text-ink">Antrian Verifikasi HRD</h2>
+                    <p class="text-sm text-muted">Cuti, izin, sakit, dan lembur yang masih menunggu keputusan.</p>
+                </div>
+                <a href="{{ route('hrd.verifications.page') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700">Buka Verifikasi</a>
             </div>
-            
-            <div class="flex-1 overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[760px] text-left">
                     <thead>
-                        <tr class="text-xs font-semibold text-muted border-b border-hairline uppercase tracking-wider">
-                            <th class="py-4 px-6 font-semibold">Pegawai</th>
-                            <th class="py-4 px-6 font-semibold">Jenis</th>
-                            <th class="py-4 px-6 font-semibold">Tanggal</th>
-                            <th class="py-4 px-6 font-semibold text-right">Aksi</th>
+                        <tr class="text-xs font-bold text-muted uppercase tracking-wider border-b border-hairline">
+                            <th class="py-4 px-5">Pegawai</th>
+                            <th class="py-4 px-5">Jenis</th>
+                            <th class="py-4 px-5">Tanggal</th>
+                            <th class="py-4 px-5">Catatan</th>
+                            <th class="py-4 px-5 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="text-sm">
-                        <!-- Row 1 -->
-                        <tr class="border-b border-hairline last:border-0 hover:bg-canvas transition-colors">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://ui-avatars.com/api/?name=Ahmad+Subarjo&background=random" alt="Ahmad" class="w-10 h-10 rounded-lg">
-                                    <div>
-                                        <div class="font-semibold text-ink">Ahmad Subarjo</div>
-                                        <div class="text-xs text-muted">Dept. Teknik</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-50 text-warning">Sakit</span>
-                            </td>
-                            <td class="py-4 px-6 text-muted font-medium num">24 Okt 2023</td>
-                            <td class="py-4 px-6 text-right">
-                                <div class="flex justify-end gap-2">
-                                    <button class="px-4 py-1.5 bg-green-50 text-success text-xs font-semibold rounded-lg hover:bg-green-100 transition-colors">Setujui</button>
-                                    <button class="px-4 py-1.5 bg-white border border-danger text-danger text-xs font-semibold rounded-lg hover:bg-red-50 transition-colors">Tolak</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <!-- Row 2 -->
-                        <tr class="border-b border-hairline last:border-0 hover:bg-canvas transition-colors">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://ui-avatars.com/api/?name=Siti+Aminah&background=random" alt="Siti" class="w-10 h-10 rounded-lg">
-                                    <div>
-                                        <div class="font-semibold text-ink">Siti Aminah</div>
-                                        <div class="text-xs text-muted">Desain Produk</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-info">Tugas Luar</span>
-                            </td>
-                            <td class="py-4 px-6 text-muted font-medium num">25 Okt 2023</td>
-                            <td class="py-4 px-6 text-right">
-                                <div class="flex justify-end gap-2">
-                                    <button class="px-4 py-1.5 bg-green-50 text-success text-xs font-semibold rounded-lg hover:bg-green-100 transition-colors">Setujui</button>
-                                    <button class="px-4 py-1.5 bg-white border border-danger text-danger text-xs font-semibold rounded-lg hover:bg-red-50 transition-colors">Tolak</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <!-- Row 3 -->
-                        <tr class="border-b border-hairline last:border-0 hover:bg-canvas transition-colors">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=random" alt="Budi" class="w-10 h-10 rounded-lg">
-                                    <div>
-                                        <div class="font-semibold text-ink">Budi Santoso</div>
-                                        <div class="text-xs text-muted">Umum</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-600">Koreksi</span>
-                            </td>
-                            <td class="py-4 px-6 text-muted font-medium num">24 Okt 2023</td>
-                            <td class="py-4 px-6 text-right">
-                                <div class="flex justify-end gap-2">
-                                    <button class="px-4 py-1.5 bg-green-50 text-success text-xs font-semibold rounded-lg hover:bg-green-100 transition-colors">Setujui</button>
-                                    <button class="px-4 py-1.5 bg-white border border-danger text-danger text-xs font-semibold rounded-lg hover:bg-red-50 transition-colors">Tolak</button>
-                                </div>
-                            </td>
-                        </tr>
+                        @foreach ($pendingLeaveRequests as $request)
+                            <tr class="border-b border-hairline last:border-0 hover:bg-canvas">
+                                <td class="py-4 px-5">
+                                    <div class="font-semibold text-ink">{{ $request->employee?->name ?? '-' }}</div>
+                                    <div class="text-xs text-muted">{{ $request->employee?->department?->name ?? '-' }}</div>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <span class="inline-flex px-2.5 py-1 rounded-full bg-yellow-50 text-warning text-xs font-bold">{{ $leaveTypeLabels[$request->type] ?? ucfirst($request->type) }}</span>
+                                </td>
+                                <td class="py-4 px-5 text-muted num">{{ $request->start_date?->translatedFormat('d M Y') }} - {{ $request->end_date?->translatedFormat('d M Y') }}</td>
+                                <td class="py-4 px-5 text-muted max-w-xs truncate">{{ $request->reason }}</td>
+                                <td class="py-4 px-5 text-right">
+                                    <a href="{{ route('hrd.verifications.page') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">Review</a>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        @foreach ($pendingOvertimeRequests as $request)
+                            <tr class="border-b border-hairline last:border-0 hover:bg-canvas">
+                                <td class="py-4 px-5">
+                                    <div class="font-semibold text-ink">{{ $request->employee?->name ?? '-' }}</div>
+                                    <div class="text-xs text-muted">{{ $request->employee?->department?->name ?? '-' }}</div>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <span class="inline-flex px-2.5 py-1 rounded-full bg-blue-50 text-info text-xs font-bold">Lembur</span>
+                                </td>
+                                <td class="py-4 px-5 text-muted num">{{ $request->overtime_date?->translatedFormat('d M Y') }}</td>
+                                <td class="py-4 px-5 text-muted">{{ number_format($request->hours, 2, ',', '.') }} jam</td>
+                                <td class="py-4 px-5 text-right">
+                                    <a href="{{ route('hrd.verifications.page') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700">Review</a>
+                                </td>
+                            </tr>
+                        @endforeach
+
+                        @if ($pendingLeaveRequests->isEmpty() && $pendingOvertimeRequests->isEmpty())
+                            <tr>
+                                <td colspan="5" class="py-10 px-5 text-center text-muted">Tidak ada pengajuan pending.</td>
+                            </tr>
+                        @endif
                     </tbody>
                 </table>
             </div>
         </div>
+    </section>
 
-    </div>
-
-    <!-- Bottom Action Cards -->
-    <div class="grid grid-cols-6 gap-4">
-        <button class="bg-surface border border-hairline rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
-            <div class="text-muted group-hover:text-brand-600 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+        <div class="bg-surface border border-hairline rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-hairline">
+                <h2 class="text-lg font-bold text-ink">Anomali Absensi</h2>
+                <p class="text-sm text-muted">Ditolak wajah, ditolak lokasi, atau flag anomali.</p>
             </div>
-            <span class="text-sm font-semibold text-ink text-center">Tambah<br>Pegawai</span>
-        </button>
-
-        <button class="bg-surface border border-hairline rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
-            <div class="text-muted group-hover:text-brand-600 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 22-7-3.5v-6c0-4.3 3.6-7.5 7-10 3.4 2.5 7 5.7 7 10v6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <div class="divide-y divide-hairline">
+                @forelse ($latestAnomalies as $attendance)
+                    <a href="{{ route('hrd.attendances.page', ['date' => $attendance->attendance_date?->toDateString(), 'anomaly' => 1]) }}" class="block p-5 hover:bg-canvas">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-ink">{{ $attendance->employee?->name ?? '-' }}</div>
+                                <div class="text-xs text-muted">{{ $attendance->attendance_date?->translatedFormat('d M Y') }} - {{ $attendance->workLocation?->name ?? 'Lokasi tidak tercatat' }}</div>
+                            </div>
+                            <span class="shrink-0 px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold">{{ $statusLabels[$attendance->status] ?? $attendance->status }}</span>
+                        </div>
+                        <p class="text-xs text-muted mt-3 line-clamp-2">{{ $attendance->face_error_message ?? $attendance->location_error_message ?? $attendance->anomaly_reason ?? 'Perlu dicek HRD.' }}</p>
+                    </a>
+                @empty
+                    <div class="p-5 text-sm text-muted">Tidak ada anomali pada periode ini.</div>
+                @endforelse
             </div>
+        </div>
+
+        <div class="bg-surface border border-hairline rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-hairline">
+                <h2 class="text-lg font-bold text-ink">Tugas Luar Aktif</h2>
+                <p class="text-sm text-muted">Dipakai untuk validasi geofence di luar lokasi utama.</p>
+            </div>
+            <div class="divide-y divide-hairline">
+                @forelse ($activeFieldAssignments as $assignment)
+                    <a href="{{ route('hrd.assignments.page') }}" class="block p-5 hover:bg-canvas">
+                        <div class="font-semibold text-ink">{{ $assignment->title }}</div>
+                        <div class="text-xs text-muted mt-1">
+                            {{ $assignment->employee?->name ?? $assignment->department?->name ?? 'Target umum' }}
+                        </div>
+                        <div class="text-xs text-muted mt-2 num">
+                            {{ $assignment->start_date?->translatedFormat('d M Y') }}{{ $assignment->end_date ? ' - '.$assignment->end_date->translatedFormat('d M Y') : '' }}
+                        </div>
+                    </a>
+                @empty
+                    <div class="p-5 text-sm text-muted">Tidak ada tugas luar aktif.</div>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="bg-surface border border-hairline rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-hairline">
+                <h2 class="text-lg font-bold text-ink">Lembur Approved</h2>
+                <p class="text-sm text-muted">Rekap jam tervalidasi HRD untuk diteruskan ke Keuangan.</p>
+            </div>
+            <div class="divide-y divide-hairline">
+                @forelse ($approvedOvertimes as $overtime)
+                    <a href="{{ route('hrd.verifications.page') }}" class="block p-5 hover:bg-canvas">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-ink">{{ $overtime->employee?->name ?? '-' }}</div>
+                                <div class="text-xs text-muted">{{ $overtime->employee?->department?->name ?? '-' }}</div>
+                            </div>
+                            <span class="text-sm font-bold text-success num">{{ number_format($overtime->hours, 2, ',', '.') }} jam</span>
+                        </div>
+                        <div class="text-xs text-muted mt-2 num">{{ $overtime->overtime_date?->translatedFormat('d M Y') }}</div>
+                    </a>
+                @empty
+                    <div class="p-5 text-sm text-muted">Belum ada lembur approved pada periode ini.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+        <a href="{{ route('hrd.employees.index') }}" class="bg-surface border border-hairline rounded-2xl p-4 min-h-28 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
+            <span class="text-muted group-hover:text-brand-600"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg></span>
+            <span class="text-sm font-semibold text-ink text-center">Tambah Pegawai</span>
+        </a>
+        <a href="{{ route('hrd.verifications.page') }}" class="bg-surface border border-hairline rounded-2xl p-4 min-h-28 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
+            <span class="text-muted group-hover:text-brand-600"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <span class="text-sm font-semibold text-ink text-center">Verifikasi</span>
-        </button>
-
-        <button class="bg-surface border border-hairline rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
-            <div class="text-muted group-hover:text-brand-600 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
-            </div>
+        </a>
+        <a href="{{ route('hrd.attendances.page', ['anomaly' => 1]) }}" class="bg-surface border border-hairline rounded-2xl p-4 min-h-28 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-red-200 transition-all group">
+            <span class="text-muted group-hover:text-red-600"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg></span>
+            <span class="text-sm font-semibold text-ink text-center">Anomali Absensi</span>
+        </a>
+        <a href="{{ route('hrd.assignments.page') }}" class="bg-surface border border-hairline rounded-2xl p-4 min-h-28 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
+            <span class="text-muted group-hover:text-brand-600"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M9 11h6"/></svg></span>
             <span class="text-sm font-semibold text-ink text-center">Penugasan</span>
-        </button>
-
-        <button class="bg-surface border border-hairline rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
-            <div class="text-muted group-hover:text-brand-600 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.692 8.718a2.5 2.5 0 0 1 3.585-2.653l6.545 3.09c.81.383.81 1.542 0 1.926l-6.545 3.09a2.5 2.5 0 0 1-3.585-2.653V8.718Z"/><path d="M5 8h4v8H5z"/><path d="M7 16v4"/></svg>
-            </div>
+        </a>
+        <a href="{{ route('hrd.announcements.page') }}" class="bg-surface border border-hairline rounded-2xl p-4 min-h-28 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
+            <span class="text-muted group-hover:text-brand-600"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></span>
             <span class="text-sm font-semibold text-ink text-center">Pengumuman</span>
-        </button>
-
-        <button class="bg-surface border border-hairline rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
-            <div class="text-muted group-hover:text-brand-600 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-            </div>
-            <span class="text-sm font-semibold text-ink text-center">Rekap<br>Kehadiran</span>
-        </button>
-
-        <button class="bg-surface border border-hairline rounded-2xl p-6 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
-            <div class="text-muted group-hover:text-brand-600 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
-            </div>
-            <span class="text-sm font-semibold text-ink text-center">Pusat Bantuan</span>
-        </button>
-    </div>
-
+        </a>
+        <a href="{{ route('hrd.settings.page') }}#lokasi" class="bg-surface border border-hairline rounded-2xl p-4 min-h-28 flex flex-col items-center justify-center gap-3 hover:bg-canvas hover:border-brand-200 transition-all group">
+            <span class="text-muted group-hover:text-brand-600"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="text-sm font-semibold text-ink text-center">Lokasi & Geofence</span>
+        </a>
+    </section>
 </div>
 @endsection

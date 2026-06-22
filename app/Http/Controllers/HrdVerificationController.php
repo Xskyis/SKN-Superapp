@@ -55,6 +55,10 @@ class HrdVerificationController extends Controller
 
         $audit->record('leave_request.'.$status, $leaveRequest, $before, $leaveRequest->fresh()->toArray());
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.verifications.page')->with('success', 'Pengajuan '.$status.'.');
+        }
+
         return response()->json(['message' => 'Pengajuan '.$status.'.', 'leave_request' => $leaveRequest->fresh()]);
     }
 
@@ -81,6 +85,10 @@ class HrdVerificationController extends Controller
         ]);
 
         $audit->record('overtime_request.'.$status, $overtimeRequest, $before, $overtimeRequest->fresh()->toArray());
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.verifications.page')->with('success', 'Lembur '.$status.'.');
+        }
 
         return response()->json(['message' => 'Lembur '.$status.'.', 'overtime_request' => $overtimeRequest->fresh()]);
     }

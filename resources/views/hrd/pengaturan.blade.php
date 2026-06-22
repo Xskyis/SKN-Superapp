@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaturan - SKN Superapp')
+@section('title', 'Lokasi & Geofence - SKN Superapp')
 
 @section('content')
 <div class="flex flex-col h-full gap-6">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-ink mb-1">Pengaturan Sistem</h1>
-            <p class="text-muted">Konfigurasi operasional HRIS dan preferensi.</p>
+            <h1 class="text-3xl font-bold text-ink mb-1">Lokasi & Geofence</h1>
+            <p class="text-muted">Konfigurasi lokasi kerja, radius absensi, aturan kehadiran, dan verifikasi wajah untuk kebutuhan HRD.</p>
         </div>
     </div>
 
@@ -63,17 +63,17 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div class="space-y-1.5">
                                 <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Nama Lengkap</label>
-                                <input type="text" value="Admin HRD" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none text-ink font-semibold">
+                                <input type="text" value="{{ auth()->user()->name }}" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none text-ink font-semibold">
                             </div>
                             <div class="space-y-1.5">
                                 <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Email Perusahaan</label>
-                                <input type="email" value="admin.hrd@skn.co.id" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none text-ink font-semibold">
+                                <input type="email" value="{{ auth()->user()->email }}" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none text-ink font-semibold">
                             </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div class="space-y-1.5">
                                 <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Jabatan</label>
-                                <input type="text" value="Head of People & Culture" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold">
+                                <input type="text" value="{{ auth()->user()->getRoleNames()->join(', ') }}" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold">
                             </div>
                             <div class="space-y-1.5 flex flex-col justify-end">
                                 <button class="w-full bg-surface border border-brand-200 text-brand-600 rounded-xl px-4 py-2.5 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-brand-50 transition-colors">
@@ -106,63 +106,28 @@
                 </div>
 
                 <div class="space-y-4">
-                    <!-- Location 1 -->
-                    <div class="border border-hairline rounded-2xl p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center hover:border-brand-300 transition-colors group">
-                        <div class="w-14 h-14 bg-brand-50 rounded-xl overflow-hidden shrink-0 relative flex items-center justify-center">
-                            <!-- Placeholder Map Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-brand-600"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-bold text-ink text-base truncate">Kantor Pusat</h3>
-                            <p class="text-xs text-muted truncate mt-0.5">JL. Sudirman No. 12, Jakarta Selatan</p>
-                            <div class="flex flex-wrap items-center gap-3 mt-2">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-canvas text-[11px] font-bold text-muted num">
-                                    -6.2823, 106.8123
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-brand-50 text-[11px] font-bold text-brand-600 num">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg>
-                                    Radius: 100m
-                                </span>
+                    @forelse ($workLocations as $location)
+                        <div class="border border-hairline rounded-2xl p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center hover:border-brand-300 transition-colors group">
+                            <div class="w-14 h-14 bg-brand-50 rounded-xl overflow-hidden shrink-0 relative flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-brand-600"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
                             </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                            </button>
-                            <button class="p-2 text-muted hover:text-danger hover:bg-red-50 rounded-lg transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Location 2 -->
-                    <div class="border border-hairline rounded-2xl p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center hover:border-brand-300 transition-colors group">
-                        <div class="w-14 h-14 bg-ink/5 rounded-xl overflow-hidden shrink-0 relative flex items-center justify-center">
-                            <!-- Placeholder Map Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-ink/60"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-bold text-ink text-base truncate">Gudang Utama</h3>
-                            <p class="text-xs text-muted truncate mt-0.5">Kawasan Industri Jababeka, Bekasi</p>
-                            <div class="flex flex-wrap items-center gap-3 mt-2">
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-canvas text-[11px] font-bold text-muted num">
-                                    -6.2854, 107.1206
-                                </span>
-                                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-brand-50 text-[11px] font-bold text-brand-600 num">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg>
-                                    Radius: 250m
-                                </span>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-bold text-ink text-base truncate">{{ $location->name }}</h3>
+                                <p class="text-xs text-muted truncate mt-0.5">{{ $location->address ?: '-' }}</p>
+                                <div class="flex flex-wrap items-center gap-3 mt-2">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-canvas text-[11px] font-bold text-muted num">
+                                        {{ $location->latitude }}, {{ $location->longitude }}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-brand-50 text-[11px] font-bold text-brand-600 num">
+                                        Radius: {{ number_format($location->radius_meters, 0, ',', '.') }}m
+                                    </span>
+                                </div>
                             </div>
+                            <div class="flex items-center gap-2 shrink-0"></div>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                            </button>
-                            <button class="p-2 text-muted hover:text-danger hover:bg-red-50 rounded-lg transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-                            </button>
-                        </div>
-                    </div>
+                    @empty
+                        <div class="border border-hairline rounded-2xl p-6 text-center text-muted">Belum ada lokasi kerja.</div>
+                    @endforelse
                 </div>
 
                 <div class="mt-6 flex justify-end">
@@ -294,7 +259,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6 opacity-60">
                     <div class="space-y-1.5">
-                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Penggali Lembur</label>
+                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Pengali Lembur</label>
                         <input type="text" value="1.5x (Default Peraturan Pemerintah)" disabled class="w-full bg-transparent border border-hairline rounded-xl px-4 py-2.5 text-sm text-ink font-semibold">
                     </div>
                     <div class="space-y-1.5">
@@ -304,7 +269,7 @@
                 </div>
 
                 <div class="bg-surface/50 border border-hairline rounded-xl p-3 text-center text-xs text-muted font-medium opacity-60">
-                    Konfigurasi Keuangan (penggali lembur, tarif, potongan) diatur oleh role Keuangan.
+                    Konfigurasi Keuangan (pengali lembur, tarif, potongan) diatur oleh role Keuangan.
                 </div>
             </section>
 

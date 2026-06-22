@@ -60,18 +60,18 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
                 Pengumuman
             </a>
-            <a href="/hrd/pengaturan" class="flex items-center gap-3 px-3 py-2.5 {{ request()->is('hrd/pengaturan') ? 'bg-brand-50 text-brand-600 font-bold' : 'text-muted hover:bg-canvas font-medium' }} rounded-xl transition-colors mt-4">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-                Pengaturan
+            <a href="/hrd/pengaturan#lokasi" class="flex items-center gap-3 px-3 py-2.5 {{ request()->is('hrd/pengaturan') ? 'bg-brand-50 text-brand-600 font-bold' : 'text-muted hover:bg-canvas font-medium' }} rounded-xl transition-colors mt-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Lokasi & Geofence
             </a>
         </nav>
 
         <!-- Sidebar Footer Action -->
         <div class="p-4 border-t border-hairline">
-            <button class="w-full bg-ink text-white py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-medium hover:bg-opacity-90 transition-opacity">
+            <a href="{{ route('hrd.announcements.page') }}" class="w-full bg-ink text-white py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-medium hover:bg-opacity-90 transition-opacity">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
                 Buat Pengumuman
-            </button>
+            </a>
         </div>
     </aside>
 
@@ -103,17 +103,29 @@
                 <div class="h-8 w-px bg-hairline"></div>
 
                 <div class="flex items-center gap-3">
-                    <div class="text-right">
-                        <div class="font-semibold text-sm leading-tight text-ink">Admin HRD</div>
-                        <div class="text-xs text-muted">HRD</div>
+                    <div class="text-right hidden sm:block">
+                        <div class="font-semibold text-sm leading-tight text-ink">{{ auth()->user()?->name ?? 'User' }}</div>
+                        <div class="text-xs text-muted">{{ auth()->user()?->roles?->pluck('name')->map(fn ($role) => ucfirst($role))->implode(', ') ?: 'User' }}</div>
                     </div>
-                    <img src="https://ui-avatars.com/api/?name=Admin+HRD&background=0D8ABC&color=fff&rounded=true" alt="Admin HRD" class="w-10 h-10 rounded-full border border-hairline">
+                    <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()?->name ?? 'User') }}&background=0D8ABC&color=fff&rounded=true" alt="{{ auth()->user()?->name ?? 'User' }}" class="w-10 h-10 rounded-full border border-hairline">
                 </div>
             </div>
         </header>
 
         <!-- Page Content -->
         <div class="flex-1 overflow-y-auto p-4 md:p-8">
+            @if (session('success'))
+                <div class="mb-4 rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm font-semibold text-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="mb-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-danger">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
             @yield('content')
         </div>
     </main>

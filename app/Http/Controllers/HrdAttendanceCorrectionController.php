@@ -27,6 +27,10 @@ class HrdAttendanceCorrectionController extends Controller
 
         $audit->record('attendance.corrected', $attendance, $before, $attendance->fresh()->toArray());
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.attendances.page')->with('success', 'Absensi dikoreksi.');
+        }
+
         return response()->json(['message' => 'Absensi dikoreksi.', 'attendance' => $attendance->fresh()]);
     }
 }

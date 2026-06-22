@@ -12,6 +12,7 @@ use App\Http\Controllers\FinanceDashboardController;
 use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\HrdAttendanceCorrectionController;
 use App\Http\Controllers\HrdDashboardController;
+use App\Http\Controllers\HrdPageController;
 use App\Http\Controllers\HrdVerificationController;
 use App\Http\Controllers\JobClassController;
 use App\Http\Controllers\LeaveRequestController;
@@ -41,8 +42,34 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('guest')->na
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth', 'role:hrd'])->prefix('hrd')->name('hrd.')->group(function () {
+    Route::get('/dashboard/export.csv', [HrdDashboardController::class, 'exportCsv'])->name('dashboard.export');
     Route::get('/dashboard', [HrdDashboardController::class, 'index'])->name('dashboard');
     Route::get('/pegawai', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::post('/pegawai', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::patch('/pegawai/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::delete('/pegawai/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+    Route::post('/pegawai/{employee}/face-reference', [EmployeeFaceReferenceController::class, 'store'])->name('employees.face-reference');
+    Route::get('/absensi', [HrdPageController::class, 'attendances'])->name('attendances.page');
+    Route::get('/absensi/export.csv', [HrdPageController::class, 'exportAttendancesCsv'])->name('attendances.export');
+    Route::patch('/absensi/{attendance}/correct', [HrdAttendanceCorrectionController::class, 'update'])->name('attendances.correct');
+    Route::get('/kelas-jabatan', [HrdPageController::class, 'jobClasses'])->name('job-classes.page');
+    Route::post('/kelas-jabatan', [JobClassController::class, 'store'])->name('job-classes.store');
+    Route::patch('/kelas-jabatan/{jobClass}', [JobClassController::class, 'update'])->name('job-classes.update');
+    Route::delete('/kelas-jabatan/{jobClass}', [JobClassController::class, 'destroy'])->name('job-classes.destroy');
+    Route::get('/verifikasi-pengajuan', [HrdPageController::class, 'verifications'])->name('verifications.page');
+    Route::post('/verifikasi-pengajuan/cuti/{leaveRequest}/approve', [HrdVerificationController::class, 'approveLeave'])->name('leave.approve');
+    Route::post('/verifikasi-pengajuan/cuti/{leaveRequest}/reject', [HrdVerificationController::class, 'rejectLeave'])->name('leave.reject');
+    Route::post('/verifikasi-pengajuan/lembur/{overtimeRequest}/approve', [HrdVerificationController::class, 'approveOvertime'])->name('overtime.approve');
+    Route::post('/verifikasi-pengajuan/lembur/{overtimeRequest}/reject', [HrdVerificationController::class, 'rejectOvertime'])->name('overtime.reject');
+    Route::get('/penugasan', [HrdPageController::class, 'assignments'])->name('assignments.page');
+    Route::post('/penugasan', [AssignmentController::class, 'store'])->name('assignments.store');
+    Route::patch('/penugasan/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+    Route::delete('/penugasan/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+    Route::get('/pengumuman', [HrdPageController::class, 'announcements'])->name('announcements.page');
+    Route::post('/pengumuman', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::patch('/pengumuman/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::delete('/pengumuman/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    Route::get('/pengaturan', [HrdPageController::class, 'settings'])->name('settings.page');
 });
 
 Route::middleware(['auth', 'role:keuangan'])->prefix('finance')->name('finance.')->group(function () {
@@ -108,28 +135,4 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');
         Route::patch('/{user}/status', [UserController::class, 'updateStatus'])->name('status');
     });
-});
-
-Route::get('/hrd/absensi', function () {
-    return view('hrd.absensi'); 
-});
-
-Route::get('/hrd/kelas-jabatan', function () {
-    return view('hrd.kelas_jabatan'); 
-});
-
-Route::get('/hrd/verifikasi-pengajuan', function () {
-    return view('hrd.verifikasi_pengajuan'); 
-});
-
-Route::get('/hrd/penugasan', function () {
-    return view('hrd.penugasan'); 
-});
-
-Route::get('/hrd/pengumuman', function () {
-    return view('hrd.pengumuman'); 
-});
-
-Route::get('/hrd/pengaturan', function () {
-    return view('hrd.pengaturan'); 
 });

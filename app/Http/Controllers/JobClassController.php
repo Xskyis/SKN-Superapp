@@ -17,7 +17,13 @@ class JobClassController extends Controller
         $data = $request->validate($this->rules());
         $this->normalizeBoolean($data, 'is_active');
 
-        return response()->json(['job_class' => JobClass::create($data)], 201);
+        $jobClass = JobClass::create($data);
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.job-classes.page')->with('success', 'Kelas jabatan dibuat.');
+        }
+
+        return response()->json(['job_class' => $jobClass], 201);
     }
 
     public function update(Request $request, JobClass $jobClass)
@@ -26,12 +32,20 @@ class JobClassController extends Controller
         $this->normalizeBoolean($data, 'is_active');
         $jobClass->update($data);
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.job-classes.page')->with('success', 'Kelas jabatan diperbarui.');
+        }
+
         return response()->json(['job_class' => $jobClass]);
     }
 
     public function destroy(JobClass $jobClass)
     {
         $jobClass->update(['is_active' => 'false']);
+
+        if (! request()->expectsJson()) {
+            return redirect()->route('hrd.job-classes.page')->with('success', 'Kelas jabatan dinonaktifkan.');
+        }
 
         return response()->json(['message' => 'Kelas jabatan dinonaktifkan.']);
     }

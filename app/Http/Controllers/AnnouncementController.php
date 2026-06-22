@@ -20,7 +20,13 @@ class AnnouncementController extends Controller
         $this->normalizeBoolean($data, 'is_active');
         $data['created_by'] = $request->user()->id;
 
-        return response()->json(['announcement' => Announcement::create($data)], 201);
+        $announcement = Announcement::create($data);
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.announcements.page')->with('success', 'Pengumuman dibuat.');
+        }
+
+        return response()->json(['announcement' => $announcement], 201);
     }
 
     public function update(Request $request, Announcement $announcement)
@@ -30,12 +36,20 @@ class AnnouncementController extends Controller
 
         $announcement->update($data);
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.announcements.page')->with('success', 'Pengumuman diperbarui.');
+        }
+
         return response()->json(['announcement' => $announcement]);
     }
 
     public function destroy(Announcement $announcement)
     {
         $announcement->update(['is_active' => 'false']);
+
+        if (! request()->expectsJson()) {
+            return redirect()->route('hrd.announcements.page')->with('success', 'Pengumuman dinonaktifkan.');
+        }
 
         return response()->json(['message' => 'Pengumuman dinonaktifkan.']);
     }

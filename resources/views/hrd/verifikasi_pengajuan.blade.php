@@ -27,7 +27,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                     <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1 truncate">Menunggu</div>
-                    <div class="text-3xl font-bold text-amber-500 num truncate">8</div>
+                    <div class="text-3xl font-bold text-amber-500 num truncate">{{ number_format($stats['pending'] ?? 0, 0, ',', '.') }}</div>
                 </div>
             </div>
             
@@ -37,7 +37,7 @@
                 </div>
                 <div class="min-w-0 flex-1">
                     <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1 truncate">Disetujui Hari Ini</div>
-                    <div class="text-3xl font-bold text-emerald-500 num truncate">14</div>
+                    <div class="text-3xl font-bold text-emerald-500 num truncate">{{ number_format($stats['approved_today'] ?? 0, 0, ',', '.') }}</div>
                 </div>
             </div>
         </div>
@@ -88,105 +88,81 @@
                             <th class="py-4 px-6">Detail</th>
                             <th class="py-4 px-6">Lampiran</th>
                             <th class="py-4 px-6">Diajukan</th>
+                            <th class="py-4 px-6 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="text-sm divide-y divide-hairline">
-                        <!-- Row 1 -->
-                        <tr class="hover:bg-canvas transition-colors cursor-pointer" onclick="const p = document.getElementById('panelDetailPengajuan'); p.classList.remove('hidden'); p.classList.add('flex');">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-full bg-brand-50 text-brand-600 font-bold flex items-center justify-center shrink-0">BS</div>
-                                    <div>
-                                        <div class="font-bold text-ink">Budi Santoso</div>
-                                        <div class="text-[11px] text-muted font-medium mt-0.5">Operasional & Logistik</div>
+                        @forelse ($requests as $request)
+                            <tr class="hover:bg-canvas transition-colors">
+                                <td class="py-4 px-6">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-brand-50 text-brand-600 font-bold flex items-center justify-center shrink-0">{{ strtoupper(substr($request['employee']?->name ?? 'P', 0, 2)) }}</div>
+                                        <div>
+                                            <div class="font-bold text-ink">{{ $request['employee']?->name ?? '-' }}</div>
+                                            <div class="text-[11px] text-muted font-medium mt-0.5">{{ $request['employee']?->department?->name ?? '-' }}</div>
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-blue-50 text-blue-600">
-                                    Cuti
-                                </span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-ink font-semibold">12-14 Okt (3 hari)</div>
-                                <div class="text-muted text-xs mt-0.5">Cuti Tahunan</div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-muted flex items-center gap-1.5">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 text-muted text-sm">
-                                20 Okt
-                            </td>
-                        </tr>
-
-                        <!-- Row 2 (Active Demo Row) -->
-                        <tr class="bg-brand-50/30 hover:bg-brand-50/50 transition-colors cursor-pointer" onclick="const p = document.getElementById('panelDetailPengajuan'); p.classList.remove('hidden'); p.classList.add('flex');">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <img src="https://i.pravatar.cc/150?u=siti" alt="Siti Aminah" class="w-10 h-10 rounded-full object-cover border border-hairline">
-                                    <div>
-                                        <div class="font-bold text-ink">Siti Aminah</div>
-                                        <div class="text-[11px] text-muted font-medium mt-0.5">Finance & Accounting</div>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-blue-50 text-blue-600">
+                                        {{ $request['label'] }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="text-ink font-semibold">{{ $request['detail'] }}</div>
+                                    <div class="text-muted text-xs mt-0.5">{{ $request['reason'] ?: '-' }}</div>
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="{{ $request['attachment_path'] ? 'text-brand-600' : 'text-muted/50' }} flex items-center gap-1.5">
+                                        {{ $request['attachment_path'] ? 'Ada' : '-' }}
                                     </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">
-                                    Sakit
-                                </span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-ink font-semibold">24 Okt (1 hari)</div>
-                                <div class="text-muted text-xs mt-0.5">Demam tinggi</div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-brand-600 flex items-center gap-1.5">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 text-muted text-sm">
-                                24 Okt
-                            </td>
-                        </tr>
-
-                        <!-- Row 3 -->
-                        <tr class="hover:bg-canvas transition-colors cursor-pointer" onclick="const p = document.getElementById('panelDetailPengajuan'); p.classList.remove('hidden'); p.classList.add('flex');">
-                            <td class="py-4 px-6">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 font-bold flex items-center justify-center shrink-0">DK</div>
-                                    <div>
-                                        <div class="font-bold text-ink">Dedi Kusnandar</div>
-                                        <div class="text-[11px] text-muted font-medium mt-0.5">IT Infrastructure</div>
+                                </td>
+                                <td class="py-4 px-6 text-muted text-sm">
+                                    {{ optional($request['created_at'])->format('d M') }}
+                                </td>
+                                <td class="py-4 px-6">
+                                    <div class="flex flex-wrap justify-end gap-2">
+                                        <button
+                                            type="button"
+                                            onclick="showRequestDetail(this)"
+                                            data-name="{{ e($request['employee']?->name ?? '-') }}"
+                                            data-meta="{{ e(($request['employee']?->department?->name ?? '-').' - NIK: '.($request['employee']?->nik ?? '-')) }}"
+                                            data-label="{{ e($request['label']) }}"
+                                            data-status="{{ e(ucfirst($request['status'])) }}"
+                                            data-detail="{{ e($request['detail']) }}"
+                                            data-reason="{{ e($request['reason'] ?: '-') }}"
+                                            data-created="{{ e(optional($request['created_at'])->format('d M Y H:i')) }}"
+                                            data-attachment="{{ e($request['attachment_path'] ?: '-') }}"
+                                            data-approve="{{ $request['approve_route'] }}"
+                                            data-reject="{{ $request['reject_route'] }}"
+                                            class="px-3 py-1.5 bg-brand-50 text-brand-600 text-xs font-bold rounded-lg hover:bg-brand-100"
+                                        >Detail</button>
+                                        @if ($request['status'] === 'pending')
+                                            <form method="POST" action="{{ $request['approve_route'] }}">
+                                                @csrf
+                                                <button class="px-3 py-1.5 bg-green-50 text-success text-xs font-bold rounded-lg hover:bg-green-100">Setujui</button>
+                                            </form>
+                                            <form method="POST" action="{{ $request['reject_route'] }}">
+                                                @csrf
+                                                <button class="px-3 py-1.5 bg-red-50 text-danger text-xs font-bold rounded-lg hover:bg-red-100">Tolak</button>
+                                            </form>
+                                        @else
+                                            <span class="px-3 py-1.5 bg-canvas text-muted text-xs font-bold rounded-lg">{{ ucfirst($request['status']) }}</span>
+                                        @endif
                                     </div>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-indigo-50 text-indigo-600">
-                                    Lembur
-                                </span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-ink font-semibold">24 Okt • 18:00-21:00</div>
-                                <div class="text-muted text-xs mt-0.5">Maintenance Server</div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="text-muted/50 flex items-center gap-1.5">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" x2="19.07" y1="4.93" y2="19.07"/></svg>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 text-muted text-sm">
-                                24 Okt
-                            </td>
-                        </tr>
-
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="py-8 px-6 text-center text-muted">Belum ada pengajuan.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
             
             <div class="p-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-sm text-muted bg-surface gap-3 sm:gap-0">
-                <span>Menampilkan 3 dari 12 entri</span>
+                <span>Menampilkan {{ $requests->count() }} dari {{ $requests->count() }} entri</span>
                 <div class="flex items-center gap-2">
                     <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas disabled:opacity-50" disabled>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -203,7 +179,6 @@
 
     <!-- Right Drawer Panel (Detail Pengajuan) -->
     <div id="panelDetailPengajuan" class="hidden w-full xl:w-[460px] shrink-0 bg-surface border border-hairline rounded-2xl shadow-sm flex-col h-auto xl:h-full overflow-hidden">
-        <!-- Panel Header -->
         <div class="p-6 border-b border-hairline flex items-center justify-between bg-surface z-10 shrink-0">
             <h2 class="text-xl font-bold text-ink">Detail Pengajuan</h2>
             <button onclick="const p = document.getElementById('panelDetailPengajuan'); p.classList.add('hidden'); p.classList.remove('flex');" class="text-muted hover:text-ink p-1.5 -mr-2 transition-colors rounded-lg hover:bg-canvas">
@@ -211,123 +186,121 @@
             </button>
         </div>
 
-        <!-- Panel Content -->
         <div class="flex-1 overflow-y-auto bg-surface">
-            <!-- Profile Section -->
             <div class="p-6 pb-4">
                 <div class="flex items-center gap-4 mb-4">
-                    <img src="https://i.pravatar.cc/150?u=siti" alt="Siti Aminah" class="w-14 h-14 rounded-full object-cover border border-hairline shadow-sm">
+                    <div id="detailInitial" class="w-14 h-14 rounded-full bg-brand-50 text-brand-600 font-bold flex items-center justify-center border border-hairline shadow-sm">PG</div>
                     <div>
-                        <div class="font-bold text-lg text-ink">Siti Aminah</div>
-                        <div class="text-xs text-muted font-medium mt-0.5">Finance & Accounting · NIK: 10293847</div>
+                        <div id="detailName" class="font-bold text-lg text-ink">Pilih pengajuan</div>
+                        <div id="detailMeta" class="text-xs text-muted font-medium mt-0.5">Detail akan muncul dari data pengajuan yang diklik.</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">
-                        Sakit
-                    </span>
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">
-                        Menunggu Persetujuan
-                    </span>
+                    <span id="detailLabel" class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">-</span>
+                    <span id="detailStatus" class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">-</span>
                 </div>
             </div>
 
             <hr class="border-hairline border-t">
 
-            <!-- Detail Info -->
             <div class="p-6 space-y-6">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Tanggal</div>
-                        <div class="font-semibold text-ink text-sm">24 Oktober 2023</div>
+                        <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Diajukan</div>
+                        <div id="detailCreated" class="font-semibold text-ink text-sm">-</div>
                     </div>
                     <div>
-                        <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Durasi</div>
-                        <div class="font-semibold text-ink text-sm">1 Hari (Full-day)</div>
+                        <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Periode/Jam</div>
+                        <div id="detailPeriod" class="font-semibold text-ink text-sm">-</div>
                     </div>
                 </div>
 
                 <div>
                     <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Alasan</div>
-                    <div class="text-sm text-ink leading-relaxed">
-                        Mengalami demam tinggi dan pusing sejak semalam. Berdasarkan anjuran dokter harus istirahat total selama minimal 24 jam.
-                    </div>
+                    <div id="detailReason" class="text-sm text-ink leading-relaxed">-</div>
                 </div>
 
                 <div>
                     <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Lampiran Dokumen</div>
-                    <div class="rounded-xl border border-hairline overflow-hidden mb-2 relative group cursor-pointer">
-                        <div class="h-32 bg-canvas relative">
-                            <!-- Placeholder image for medical certificate -->
-                            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=600&h=300" alt="Surat Dokter" class="w-full h-full object-cover opacity-80">
-                            <div class="absolute inset-0 bg-ink/0 group-hover:bg-ink/10 transition-colors flex items-center justify-center">
-                                <button class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 transition-opacity transform scale-95 group-hover:scale-100 text-ink">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="text-xs text-muted flex items-center justify-between">
-                        <span class="truncate">Surat_Keterangan_Dokit_SitiA.pdf</span>
-                        <span class="shrink-0 ml-2">(1.2 MB)</span>
+                    <div class="rounded-xl border border-hairline bg-canvas p-4 text-sm text-muted">
+                        <span id="detailAttachment" class="break-all">-</span>
                     </div>
                 </div>
 
-                <!-- Info Alert -->
                 <div class="bg-brand-50/50 border border-brand-100 rounded-xl p-4 flex gap-3">
                     <div class="text-brand-600 shrink-0 mt-0.5">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y2="16"/></svg>
                     </div>
                     <div class="text-xs text-brand-700 leading-relaxed font-medium">
-                        Jika disetujui, jam ini dihitung sebagai pemotongan jatah cuti tahunan atau sesuai kebijakan HR terkait sakit dengan surat dokter.
+                        Keputusan HRD akan tercatat pada status history dan audit log.
                     </div>
                 </div>
             </div>
 
             <hr class="border-hairline border-t">
 
-            <!-- Timeline -->
             <div class="p-6">
                 <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-4">Timeline Pengajuan</div>
                 <div class="relative pl-6 space-y-6">
-                    <!-- Vertical Line -->
                     <div class="absolute left-[11px] top-2 bottom-2 w-px bg-hairline"></div>
-                    
-                    <!-- Item 1 -->
                     <div class="relative">
                         <div class="absolute -left-[29px] top-1 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center ring-4 ring-surface">
                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                         </div>
                         <div>
-                            <div class="font-bold text-sm text-ink mb-0.5">Diajukan oleh Siti Aminah</div>
-                            <div class="text-[11px] text-muted">24 Okt 2023 • 07:15 WIB</div>
+                            <div id="detailTimelineSubmitter" class="font-bold text-sm text-ink mb-0.5">Diajukan oleh -</div>
+                            <div id="detailTimelineCreated" class="text-[11px] text-muted">-</div>
                         </div>
                     </div>
-
-                    <!-- Item 2 -->
                     <div class="relative">
                         <div class="absolute -left-[29px] top-1 w-5 h-5 rounded-full bg-surface border-2 border-amber-500 flex items-center justify-center ring-4 ring-surface">
                             <div class="w-1.5 h-1.5 bg-amber-500 rounded-full"></div>
                         </div>
                         <div>
-                            <div class="font-bold text-sm text-ink mb-0.5">Menunggu Keputusan HRD</div>
-                            <div class="text-[11px] text-muted">Sedang diproses</div>
+                            <div class="font-bold text-sm text-ink mb-0.5">Menunggu/riwayat keputusan HRD</div>
+                            <div class="text-[11px] text-muted">Status diproses dari database</div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Panel Footer -->
         <div class="p-6 border-t border-hairline bg-surface flex items-center justify-end gap-3 shrink-0">
-            <button class="px-6 py-2.5 rounded-xl text-sm font-bold text-danger bg-surface border border-danger/30 hover:bg-red-50 hover:border-danger transition-colors w-full sm:w-auto text-center">
-                Tolak Pengajuan
-            </button>
-            <button class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm transition-colors w-full sm:w-auto text-center flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                Setujui
-            </button>
+            <form id="detailRejectForm" method="POST" action="#">
+                @csrf
+                <button class="px-6 py-2.5 rounded-xl text-sm font-bold text-danger bg-surface border border-danger/30 hover:bg-red-50 hover:border-danger transition-colors w-full sm:w-auto text-center">Tolak Pengajuan</button>
+            </form>
+            <form id="detailApproveForm" method="POST" action="#">
+                @csrf
+                <button class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm transition-colors w-full sm:w-auto text-center flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    Setujui
+                </button>
+            </form>
         </div>
     </div>
 </div>
+<script>
+    function showRequestDetail(button) {
+        const panel = document.getElementById('panelDetailPengajuan');
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+
+        const name = button.dataset.name || '-';
+        document.getElementById('detailInitial').textContent = name.slice(0, 2).toUpperCase();
+        document.getElementById('detailName').textContent = name;
+        document.getElementById('detailMeta').textContent = button.dataset.meta || '-';
+        document.getElementById('detailLabel').textContent = button.dataset.label || '-';
+        document.getElementById('detailStatus').textContent = button.dataset.status || '-';
+        document.getElementById('detailCreated').textContent = button.dataset.created || '-';
+        document.getElementById('detailPeriod').textContent = button.dataset.detail || '-';
+        document.getElementById('detailReason').textContent = button.dataset.reason || '-';
+        document.getElementById('detailAttachment').textContent = button.dataset.attachment || '-';
+        document.getElementById('detailTimelineSubmitter').textContent = 'Diajukan oleh ' + name;
+        document.getElementById('detailTimelineCreated').textContent = button.dataset.created || '-';
+        document.getElementById('detailApproveForm').action = button.dataset.approve || '#';
+        document.getElementById('detailRejectForm').action = button.dataset.reject || '#';
+    }
+</script>
 @endsection
+
