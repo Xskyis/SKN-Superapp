@@ -45,12 +45,13 @@
                             <th class="py-4 px-6 font-semibold">Departemen</th>
                             <th class="py-4 px-6 font-semibold">Kelas Jabatan</th>
                             <th class="py-4 px-6 font-semibold">Lokasi Kerja</th>
+                            <th class="py-4 px-6 font-semibold">Status</th>
                             <th class="py-4 px-6 font-semibold text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="text-sm divide-y divide-hairline">
                         @forelse ($employees as $employee)
-                            <tr class="hover:bg-canvas transition-colors">
+                            <tr class="hover:bg-canvas transition-colors @if($employee->status === 'inactive') bg-red-50 @endif">
                                 <td class="py-4 px-6">
                                     <div class="flex items-center gap-4">
                                         <img src="https://ui-avatars.com/api/?name={{ urlencode($employee->name) }}&background=random" alt="{{ $employee->name }}" class="w-12 h-12 rounded-full border border-hairline">
@@ -81,57 +82,73 @@
                                     </div>
                                 </td>
                                 <td class="py-4 px-6">
-                                    <div class="flex flex-col items-end gap-2">
-                                        <form method="POST" action="{{ route('hrd.employees.update', $employee) }}" class="flex items-center justify-end gap-2">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="department_id" value="{{ $employee->department_id }}">
-                                            <input type="hidden" name="job_class_id" value="{{ $employee->job_class_id }}">
-                                            <input type="hidden" name="work_location_id" value="{{ $employee->work_location_id }}">
-                                            <input type="hidden" name="nik" value="{{ $employee->nik }}">
-                                            <input type="hidden" name="name" value="{{ $employee->name }}">
-                                            <input type="hidden" name="email" value="{{ $employee->email }}">
-                                            <input type="hidden" name="phone" value="{{ $employee->phone }}">
-                                            <input type="hidden" name="employment_type" value="{{ $employee->employment_type }}">
-                                            <select name="status" class="bg-canvas border border-hairline rounded-lg px-2 py-1 text-xs font-semibold text-ink">
-                                                <option value="active" @selected($employee->status === 'active')>Aktif</option>
-                                                <option value="inactive" @selected($employee->status === 'inactive')>Nonaktif</option>
-                                                <option value="suspended" @selected($employee->status === 'suspended')>Suspend</option>
-                                            </select>
-                                            <button class="px-3 py-1.5 bg-brand-50 text-brand-600 text-xs font-bold rounded-lg hover:bg-brand-100">Update</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('hrd.employees.face-reference', $employee) }}" enctype="multipart/form-data" class="flex items-center justify-end gap-2">
-                                            @csrf
-                                            <input type="file" name="photo" accept="image/*" class="w-36 text-xs text-muted">
-                                            <button class="px-3 py-1.5 bg-green-50 text-success text-xs font-bold rounded-lg hover:bg-green-100">Upload Wajah</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('hrd.employees.destroy', $employee) }}" onsubmit="return confirm('Nonaktifkan pegawai ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="px-3 py-1.5 bg-red-50 text-danger text-xs font-bold rounded-lg hover:bg-red-100">Nonaktifkan</button>
-                                        </form>
-                                    </div>
+                                    @if ($employee->status === 'active')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-success/10 text-success">Aktif</span>
+                                    @elseif ($employee->status === 'inactive')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-danger/10 text-danger">Nonaktif</span>
+                                    @elseif ($employee->status === 'suspended')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-warning/10 text-warning">Suspend</span>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-surface border border-hairline text-muted">Unknown</span>
+                                    @endif
+                                </td>
+                                <td class="py-4 px-6 text-right">
+                                    <button type="button" 
+                                            data-employee="{{ json_encode($employee) }}" 
+                                            data-url="{{ route('hrd.employees.update', $employee) }}"
+                                            data-delete-url="{{ route('hrd.employees.destroy', $employee) }}"
+                                            onclick="openEditModal(this)"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:bg-surface border border-transparent hover:border-hairline hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-8 px-6 text-center text-muted">Belum ada data pegawai.</td>
+                                <td colspan="6" class="py-8 px-6 text-center text-muted">Belum ada data pegawai.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
             
-            <div class="p-4 border-t border-hairline flex items-center justify-between text-sm text-muted bg-surface">
-                <span>Menampilkan {{ $employees->firstItem() ?? 0 }}-{{ $employees->lastItem() ?? 0 }} dari {{ $employees->total() }}</span>
-                <div class="flex items-center gap-2">
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas disabled:opacity-50" disabled>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                    </button>
-                    <span class="px-2">{{ $employees->currentPage() }} / {{ $employees->lastPage() }}</span>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                    </button>
+            <div class="p-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted bg-surface">
+                <div class="flex items-center gap-3">
+                    <span>Menampilkan <span class="font-bold text-ink">{{ $employees->firstItem() ?? 0 }}-{{ $employees->lastItem() ?? 0 }}</span> dari <span class="font-bold text-ink">{{ $employees->total() }}</span></span>
+                    
+                    <div class="flex items-center gap-2 border-l border-hairline pl-3">
+                        <span>Tampilkan:</span>
+                        <select onchange="updatePerPage(this.value)" class="bg-canvas border border-hairline rounded-lg px-2 py-1.5 text-xs font-bold text-ink focus:ring-2 focus:ring-brand-500 outline-none cursor-pointer hover:bg-surface transition-colors">
+                            <option value="5" @selected(request('per_page') == 5)>5</option>
+                            <option value="15" @selected(request('per_page', 15) == 15)>15</option>
+                            <option value="50" @selected(request('per_page') == 50)>50</option>
+                            <option value="100" @selected(request('per_page') == 100)>100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1">
+                    @if ($employees->onFirstPage())
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted opacity-50 cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </span>
+                    @else
+                        <a href="{{ $employees->previousPageUrl() }}&per_page={{ request('per_page', 15) }}" class="w-8 h-8 rounded-lg flex items-center justify-center text-ink hover:bg-canvas transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </a>
+                    @endif
+
+                    <span class="px-3 font-semibold text-ink">{{ $employees->currentPage() }} / {{ max(1, $employees->lastPage()) }}</span>
+
+                    @if ($employees->hasMorePages())
+                        <a href="{{ $employees->nextPageUrl() }}&per_page={{ request('per_page', 15) }}" class="w-8 h-8 rounded-lg flex items-center justify-center text-ink hover:bg-canvas transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                    @else
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-muted opacity-50 cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -162,25 +179,33 @@
             <section>
                 <h3 class="text-sm font-semibold text-ink mb-4">Foto Referensi Wajah</h3>
                 
-                <!-- Upload/Camera Box (Success State per mockup) -->
-                <div class="relative border-2 border-dashed border-success/40 bg-green-50/30 rounded-2xl p-6 transition-colors">
+                <!-- Upload Box -->
+                <div class="relative border-2 border-dashed border-hairline hover:border-brand-300 bg-canvas/30 rounded-2xl p-6 transition-colors group">
                     <div class="flex items-center gap-6">
-                        <!-- Avatar Preview -->
-                        <div class="relative shrink-0">
-                            <div class="w-20 h-20 rounded-full bg-surface border-4 border-success overflow-hidden p-0.5">
-                                <img src="https://ui-avatars.com/api/?name=Wajah+Karyawan&background=random" alt="Wajah" class="w-full h-full rounded-full object-cover">
+                        <!-- Biometric Icon Placeholder -->
+                        <div class="relative shrink-0 text-brand-500">
+                            <div class="w-20 h-20 rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center overflow-hidden">
+                                <svg id="add-face-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="M12 17v.01"/></svg>
+                                <img id="add-face-preview" src="" class="hidden w-full h-full object-cover">
                             </div>
                         </div>
                         
                         <!-- Status Info -->
                         <div>
-                            <div class="flex items-center gap-2 text-success font-semibold text-sm mb-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-                                Wajah terdeteksi
+                            <div class="flex items-center gap-2 text-ink font-bold text-sm mb-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-brand-500"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                                Syarat Foto Biometrik AI
                             </div>
-                            <p class="text-xs text-muted mb-2 font-medium">Opsional: upload foto untuk enroll AI dan simpan embedding.</p>
-                            <p class="text-xs text-muted leading-relaxed">Data wajah akan digunakan sebagai referensi presensi biometrik.</p>
-                            <input type="file" name="face_photo" accept="image/*" class="mt-3 text-xs text-muted">
+                            <p class="text-xs text-muted leading-relaxed max-w-sm">Pastikan wajah terlihat jelas, menghadap lurus ke depan, dengan pencahayaan terang. Hindari penggunaan kacamata gelap atau masker.</p>
+                            
+                            <div class="mt-4">
+                                <label class="inline-flex items-center gap-2 px-4 py-2 bg-brand-50 text-brand-600 rounded-lg text-xs font-bold hover:bg-brand-100 transition-colors cursor-pointer focus-within:ring-2 focus-within:ring-brand-500/50">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                    <span>Upload Foto</span>
+                                    <input type="file" name="face_photo" accept="image/*" class="hidden" onchange="previewAddFace(this)">
+                                </label>
+                                <div id="file-name-display" class="mt-2 text-[10px] text-muted font-medium truncate max-w-[200px]">Opsional. Belum ada file dipilih</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -245,7 +270,7 @@
                     </div>
                     <div class="space-y-1.5">
                         <label class="text-xs font-medium text-muted">Password Awal</label>
-                        <input id="loginPasswordInput" type="text" name="password" value="password" minlength="6" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                        <input id="loginPasswordInput" type="text" name="password" placeholder="password" minlength="6" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
                     </div>
                 </div>
             </section>
@@ -303,20 +328,253 @@
         </div>
     </form>
 </div>
+
+<!-- Edit Pegawai Modal -->
+<div id="modal-edit-pegawai" class="fixed inset-0 z-[60] flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" onclick="closeEditModal()"></div>
+    
+    <!-- Modal Content -->
+    <div class="relative bg-surface rounded-2xl shadow-xl w-full max-w-lg mx-4 flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-transform duration-300" id="modal-edit-content">
+        <form id="form-edit-pegawai" method="POST" action="" enctype="multipart/form-data">
+            @csrf
+            @method('PATCH')
+            
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-hairline flex items-center justify-between bg-surface shrink-0">
+                <h3 class="text-lg font-bold text-ink">Edit Data Pegawai</h3>
+                <button type="button" onclick="closeEditModal()" class="text-muted hover:text-ink p-1 rounded-lg hover:bg-canvas transition-colors focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 overflow-y-auto space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-muted">NIK</label>
+                        <input type="text" id="edit_nik" name="nik" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink num" required>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-muted">Email Perusahaan</label>
+                        <input type="email" id="edit_email" name="email" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-medium text-muted">Nama Lengkap</label>
+                    <input type="text" id="edit_name" name="name" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink" required>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-medium text-muted">Nomor Telepon</label>
+                    <input type="text" id="edit_phone" name="phone" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink num">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-muted">Departemen</label>
+                        <div class="relative">
+                            <select id="edit_department_id" name="department_id" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink" required>
+                                @foreach ($masters['departments'] ?? [] as $department)
+                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                @endforeach
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-muted">Kelas Jabatan</label>
+                        <div class="relative">
+                            <select id="edit_job_class_id" name="job_class_id" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink" required>
+                                @foreach ($masters['job_classes'] ?? [] as $jobClass)
+                                    <option value="{{ $jobClass->id }}">{{ $jobClass->name }}</option>
+                                @endforeach
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-muted">Lokasi Kerja</label>
+                        <div class="relative">
+                            <select id="edit_work_location_id" name="work_location_id" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink" required>
+                                @foreach ($masters['work_locations'] ?? [] as $location)
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                @endforeach
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-medium text-muted">Status</label>
+                        <div class="relative">
+                            <select id="edit_status" name="status" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink" required>
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Nonaktif</option>
+                                <option value="suspended">Suspend</option>
+                            </select>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 pt-4 border-t border-hairline mt-4">
+                    <label class="text-xs font-medium text-muted flex items-center justify-between mb-2">
+                        <span>Wajah Referensi</span>
+                        <span id="edit_face_status" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md hidden"></span>
+                    </label>
+                    <input type="file" name="face_photo" accept="image/*" class="w-full text-xs text-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:uppercase file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100 cursor-pointer focus:outline-none">
+                    <p class="text-[10px] text-muted mt-1.5 leading-relaxed">Opsional: Upload foto baru untuk mengubah/menambahkan referensi deteksi AI.</p>
+                </div>
+                
+                <input type="hidden" id="edit_employment_type" name="employment_type">
+            </div>
+        </form>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-hairline bg-surface flex items-center justify-between shrink-0">
+            <!-- Delete Form -->
+            <form id="form-delete-pegawai" method="POST" action="" onsubmit="return confirm('Nonaktifkan pegawai ini?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-danger hover:bg-red-50 hover:text-red-700 transition-colors focus:outline-none flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    Hapus Pegawai
+                </button>
+            </form>
+
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="closeEditModal()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-muted hover:text-ink hover:bg-canvas transition-colors focus:outline-none">
+                    Batal
+                </button>
+                <button type="submit" form="form-edit-pegawai" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+    // JS Logic for Action Dropdowns
+    let activeDropdown = null;
+    
+    function toggleDropdown(id, event) {
+        event.stopPropagation();
+        const dropdown = document.getElementById(id);
+        
+        if (activeDropdown && activeDropdown !== dropdown) {
+            activeDropdown.classList.add('hidden');
+        }
+        
+        dropdown.classList.toggle('hidden');
+        activeDropdown = dropdown.classList.contains('hidden') ? null : dropdown;
+    }
+    
+    document.addEventListener('click', () => {
+        if (activeDropdown) {
+            activeDropdown.classList.add('hidden');
+            activeDropdown = null;
+        }
+    });
+
+    // JS Logic for Pagination elements per-page
+    function updatePerPage(val) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('per_page', val);
+        url.searchParams.delete('page'); // Reset to page 1 to prevent empty bounds
+        window.location.href = url.toString();
+    }
+
+    // Preview Face Photo
+    function previewAddFace(input) {
+        const fileDisplay = document.getElementById('file-name-display');
+        const previewImage = document.getElementById('add-face-preview');
+        const previewIcon = document.getElementById('add-face-icon');
+        
+        if (input.files && input.files[0]) {
+            fileDisplay.textContent = input.files[0].name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                previewImage.classList.remove('hidden');
+                previewIcon.classList.add('hidden');
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            fileDisplay.textContent = 'Opsional. Belum ada file dipilih';
+            previewImage.src = '';
+            previewImage.classList.add('hidden');
+            previewIcon.classList.remove('hidden');
+        }
+    }
+
+    // JS Logic for Edit Pegawai Modal
+    function openEditModal(buttonEl) {
+        // Close active dropdown if any
+        if (activeDropdown) {
+            activeDropdown.classList.add('hidden');
+            activeDropdown = null;
+        }
+
+        const employee = JSON.parse(buttonEl.getAttribute('data-employee'));
+        const formUrl = buttonEl.getAttribute('data-url');
+        const deleteUrl = buttonEl.getAttribute('data-delete-url');
+        
+        // Populate form fields
+        document.getElementById('form-edit-pegawai').action = formUrl;
+        document.getElementById('form-delete-pegawai').action = deleteUrl;
+        document.getElementById('edit_nik').value = employee.nik || '';
+        document.getElementById('edit_name').value = employee.name || '';
+        document.getElementById('edit_email').value = employee.email || '';
+        document.getElementById('edit_phone').value = employee.phone || '';
+        document.getElementById('edit_department_id').value = employee.department_id || '';
+        document.getElementById('edit_job_class_id').value = employee.job_class_id || '';
+        document.getElementById('edit_work_location_id').value = employee.work_location_id || '';
+        document.getElementById('edit_status').value = employee.status || 'active';
+        document.getElementById('edit_employment_type').value = employee.employment_type || 'office';
+        
+        // Show Face Status Badge
+        const faceStatusEl = document.getElementById('edit_face_status');
+        if (employee.face_registered_at) {
+            faceStatusEl.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-success/10 text-success';
+            faceStatusEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Terdaftar`;
+        } else {
+            faceStatusEl.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-warning/10 text-warning';
+            faceStatusEl.innerHTML = `Belum Ada`;
+        }
+        
+        // Show Modal with animation
+        const modal = document.getElementById('modal-edit-pegawai');
+        const content = document.getElementById('modal-edit-content');
+        
+        modal.classList.remove('hidden');
+        // trigger reflow
+        void modal.offsetWidth; 
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95');
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById('modal-edit-pegawai');
+        const content = document.getElementById('modal-edit-content');
+        
+        modal.classList.add('opacity-0');
+        content.classList.add('scale-95');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300); // match transition duration
+    }
+
     function toggleLoginFields() {
         const checkbox = document.getElementById('createUserCheckbox');
         const fields = document.getElementById('loginFields');
-        const email = document.getElementById('loginEmailInput');
-        const password = document.getElementById('loginPasswordInput');
-
-        if (!checkbox || !fields || !email || !password) {
-            return;
-        }
-
-        fields.classList.toggle('opacity-50', !checkbox.checked);
-        email.required = checkbox.checked;
-        password.required = checkbox.checked;
         email.disabled = !checkbox.checked;
         password.disabled = !checkbox.checked;
     }

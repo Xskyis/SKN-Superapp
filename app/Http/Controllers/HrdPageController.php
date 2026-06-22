@@ -13,6 +13,7 @@ use App\Models\OvertimeRequest;
 use App\Models\User;
 use App\Models\WorkLocation;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
 class HrdPageController extends Controller
@@ -28,7 +29,8 @@ class HrdPageController extends Controller
             ))
             ->latest('attendance_date')
             ->latest('check_in_at')
-            ->paginate(10);
+            ->paginate($request->input('per_page', 10))
+            ->withQueryString();
 
         $stats = [
             'present' => Attendance::where('status', 'present')->count(),
@@ -41,35 +43,9 @@ class HrdPageController extends Controller
         return view('hrd.absensi', compact('attendances', 'stats'));
     }
 
-    public function exportAttendancesCsv(Request $request)
+    public function exportAttendancesExcel(Request $request)
     {
-        $attendances = Attendance::with(['employee.department', 'workLocation'])
-            ->when($request->filled('date'), fn ($query) => $query->whereDate('attendance_date', $request->input('date')))
-            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->input('status')))
-            ->latest('attendance_date')
-            ->get();
-
-        $rows = collect([['Tanggal', 'NIK', 'Nama', 'Departemen', 'Check In', 'Check Out', 'Lokasi', 'Similarity', 'Status']])
-            ->concat($attendances->map(fn ($attendance) => [
-                optional($attendance->attendance_date)->format('Y-m-d'),
-                $attendance->employee?->nik,
-                $attendance->employee?->name,
-                $attendance->employee?->department?->name,
-                optional($attendance->check_in_at)->format('H:i'),
-                optional($attendance->check_out_at)->format('H:i'),
-                $attendance->workLocation?->name,
-                $attendance->face_similarity,
-                $attendance->status,
-            ]));
-
-        $csv = $rows
-            ->map(fn ($row) => collect($row)->map(fn ($value) => '"'.str_replace('"', '""', (string) $value).'"')->implode(','))
-            ->implode("\n");
-
-        return response($csv, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="rekap-absensi.csv"',
-        ]);
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AttendanceExport($request), 'rekap-absensi.xlsx');
     }
 
     public function jobClasses()
@@ -85,14 +61,32 @@ class HrdPageController extends Controller
         return view('hrd.kelas_jabatan', compact('jobClasses', 'stats'));
     }
 
-    public function verifications()
+    public function verifications(Request $request)
     {
-        $leaveRequests = LeaveRequest::with(['employee.department', 'histories'])
-            ->latest()
-            ->get();
-        $overtimeRequests = OvertimeRequest::with(['employee.department', 'histories'])
-            ->latest()
-            ->get();
+        $type = $request->input('type');
+        $search = $request->input('search');
+        $departmentId = $request->input('department_id');
+
+        $leaveQuery = LeaveRequest::with(['employee.department', 'histories'])
+            ->when($search, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%")))
+            ->when($departmentId, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('department_id', $departmentId)))
+            ->latest();
+
+        $overtimeQuery = OvertimeRequest::with(['employee.department', 'histories'])
+            ->when($search, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%")))
+            ->when($departmentId, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('department_id', $departmentId)))
+            ->latest();
+
+        if ($type === 'lembur') {
+            $leaveRequests = collect();
+            $overtimeRequests = $overtimeQuery->get();
+        } elseif (in_array($type, ['cuti', 'sakit', 'izin'])) {
+            $leaveRequests = $leaveQuery->where('type', $type)->get();
+            $overtimeRequests = collect();
+        } else {
+            $leaveRequests = $leaveQuery->get();
+            $overtimeRequests = $overtimeQuery->get();
+        }
         $requests = $leaveRequests->map(fn ($request) => [
             'id' => $request->id,
             'source' => 'leave',
@@ -126,18 +120,65 @@ class HrdPageController extends Controller
         ]))->sortByDesc('created_at')->values();
 
         $stats = [
-            'pending' => $requests->where('status', 'pending')->count(),
-            'approved_today' => $requests->where('status', 'approved')->filter(fn ($request) => optional($request['created_at'])->isToday())->count(),
+            $allRequests = $leaveRequests->concat($overtimeRequests),
+            'pending' => $allRequests->where('status', 'pending')->count(),
+            'approved_today' => $allRequests->where('status', 'approved')->filter(fn ($request) => optional($request['created_at'])->isToday())->count(),
         ];
 
-        return view('hrd.verifikasi_pengajuan', compact('requests', 'stats'));
+        $page = $request->input('page', 1);
+        $perPage = $request->input('per_page', 10);
+        
+        $paginatedRequests = new LengthAwarePaginator(
+            $requests->forPage($page, $perPage)->values(),
+            $requests->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+        
+        // Also fetch departments for the filter dropdown
+        $departments = Department::orderBy('name')->get();
+
+        return view('hrd.verifikasi_pengajuan', [
+            'requests' => $paginatedRequests,
+            'stats' => $stats,
+            'departments' => $departments
+        ]);
     }
 
-    public function assignments()
+    public function assignments(Request $request)
     {
         $assignments = Assignment::with(['employee.department', 'department', 'creator'])
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = $request->input('search');
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('penerima'), function ($q) use ($request) {
+                $penerima = $request->input('penerima');
+                if (str_starts_with($penerima, 'emp_')) {
+                    $q->where('employee_id', str_replace('emp_', '', $penerima));
+                } elseif (str_starts_with($penerima, 'dep_')) {
+                    $q->where('department_id', str_replace('dep_', '', $penerima));
+                }
+            })
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('prioritas'), fn ($q) => $q->where('type', $request->input('prioritas')))
+            ->when($request->filled('date'), function ($q) use ($request) {
+                $date = $request->input('date');
+                $q->where(function ($sub) use ($date) {
+                    $sub->whereDate('start_date', '<=', $date)
+                        ->where(function ($endSub) use ($date) {
+                            $endSub->whereDate('end_date', '>=', $date)
+                                   ->orWhereNull('end_date');
+                        });
+                });
+            })
             ->latest('start_date')
-            ->paginate(10);
+            ->paginate($request->input('per_page', 10))
+            ->withQueryString();
 
         $stats = [
             'active' => Assignment::where('status', 'published')->count(),
@@ -145,17 +186,39 @@ class HrdPageController extends Controller
             'overdue' => Assignment::where('status', 'published')->whereDate('end_date', '<', now()->toDateString())->count(),
         ];
         $employees = Employee::with('department')->where('status', 'active')->orderBy('name')->get();
-        $departments = Department::where('is_active', 'true')->orderBy('name')->get();
+        $departments = Department::orderBy('name')->get();
 
         return view('hrd.penugasan', compact('assignments', 'stats', 'employees', 'departments'));
     }
 
-    public function announcements()
+    public function announcements(Request $request)
     {
         $announcements = Announcement::with('creator')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = $request->input('search');
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('title', 'ilike', "%{$search}%")
+                        ->orWhere('content', 'ilike', "%{$search}%");
+                });
+            })
+            ->when($request->filled('audience'), fn($q) => $q->where('audience', $request->input('audience')))
+            ->when($request->filled('status'), function ($q) use ($request) {
+                $status = $request->input('status');
+                if ($status === 'active') {
+                    $q->where('is_active', 'true');
+                } elseif ($status === 'inactive') {
+                    $q->where('is_active', 'false');
+                } elseif ($status === 'draft') {
+                    $q->whereNull('published_at');
+                }
+            })
+            ->when($request->filled('date'), function ($q) use ($request) {
+                $q->whereDate('published_at', $request->input('date'));
+            })
             ->latest('published_at')
             ->latest()
-            ->paginate(10);
+            ->paginate($request->input('per_page', 10))
+            ->withQueryString();
 
         $stats = [
             'active' => Announcement::where('is_active', 'true')->count(),

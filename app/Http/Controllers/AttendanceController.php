@@ -57,6 +57,8 @@ class AttendanceController extends Controller
                 'check_in_at' => $now,
                 'check_in_latitude' => $data['latitude'] ?? null,
                 'check_in_longitude' => $data['longitude'] ?? null,
+                'ip_address' => $request->ip(),
+                'location_name' => $this->fetchLocationName($request->ip()),
                 'distance_meters' => $distanceMeters,
                 'face_similarity' => $faceResult['similarity'],
                 'status' => $status,
@@ -90,6 +92,8 @@ class AttendanceController extends Controller
             'check_out_at' => now(),
             'check_out_latitude' => $data['latitude'],
             'check_out_longitude' => $data['longitude'],
+            'ip_address' => $request->ip(),
+            'location_name' => $attendance->location_name ?? $this->fetchLocationName($request->ip()),
             'location_error_message' => $locationCheck['is_valid'] ? $attendance->location_error_message : 'GPS pulang di luar geofence.',
         ]);
 
@@ -114,6 +118,26 @@ class AttendanceController extends Controller
         } catch (Throwable) {
             return ['verified' => false, 'similarity' => 0];
         }
+    }
+
+    private function fetchLocationName(?string $ip): ?string
+    {
+        if (empty($ip) || in_array($ip, ['127.0.0.1', '::1'])) {
+            return null;
+        }
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}");
+            if ($response->successful() && $response->json('status') === 'success') {
+                $city = $response->json('city');
+                $region = $response->json('regionName');
+                return $city . ($region ? ', ' . $region : '');
+            }
+        } catch (Throwable) {
+            return null;
+        }
+
+        return null;
     }
 
     private function faceThresholdPercent(): float

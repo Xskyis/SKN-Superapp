@@ -51,7 +51,7 @@ Route::middleware(['auth', 'role:hrd'])->prefix('hrd')->name('hrd.')->group(func
     Route::delete('/pegawai/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
     Route::post('/pegawai/{employee}/face-reference', [EmployeeFaceReferenceController::class, 'store'])->name('employees.face-reference');
     Route::get('/absensi', [HrdPageController::class, 'attendances'])->name('attendances.page');
-    Route::get('/absensi/export.csv', [HrdPageController::class, 'exportAttendancesCsv'])->name('attendances.export');
+    Route::get('/absensi/export.xlsx', [HrdPageController::class, 'exportAttendancesExcel'])->name('attendances.export');
     Route::patch('/absensi/{attendance}/correct', [HrdAttendanceCorrectionController::class, 'update'])->name('attendances.correct');
     Route::get('/kelas-jabatan', [HrdPageController::class, 'jobClasses'])->name('job-classes.page');
     Route::post('/kelas-jabatan', [JobClassController::class, 'store'])->name('job-classes.store');

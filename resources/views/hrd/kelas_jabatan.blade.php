@@ -104,26 +104,15 @@
                                         <span class="font-semibold text-ink num">{{ number_format($jobClass->employees_count, 0, ',', '.') }}</span>
                                     </div>
                                 </td>
-                                <td class="py-4 px-6">
-                                    <div class="flex flex-col items-end gap-2">
-                                        <form method="POST" action="{{ route('hrd.job-classes.update', $jobClass) }}" class="flex flex-wrap items-center justify-end gap-2">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="code" value="{{ $jobClass->code }}">
-                                            <input type="hidden" name="name" value="{{ $jobClass->name }}">
-                                            <input type="hidden" name="description" value="{{ $jobClass->description }}">
-                                            <input type="number" name="min_salary" value="{{ $jobClass->min_salary }}" class="w-28 bg-canvas border border-hairline rounded-lg px-2 py-1 text-xs font-semibold text-ink">
-                                            <input type="number" name="max_salary" value="{{ $jobClass->max_salary }}" class="w-28 bg-canvas border border-hairline rounded-lg px-2 py-1 text-xs font-semibold text-ink">
-                                            <input type="number" name="default_allowance" value="{{ $jobClass->default_allowance }}" class="w-24 bg-canvas border border-hairline rounded-lg px-2 py-1 text-xs font-semibold text-ink">
-                                            <input type="hidden" name="is_active" value="1">
-                                            <button class="px-3 py-1.5 bg-brand-50 text-brand-600 text-xs font-bold rounded-lg hover:bg-brand-100">Update</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('hrd.job-classes.destroy', $jobClass) }}" onsubmit="return confirm('Nonaktifkan kelas jabatan ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="px-3 py-1.5 bg-red-50 text-danger text-xs font-bold rounded-lg hover:bg-red-100">Nonaktifkan</button>
-                                        </form>
-                                    </div>
+                                <td class="py-4 px-6 text-right">
+                                    <button type="button" 
+                                            data-jobclass="{{ json_encode($jobClass) }}" 
+                                            data-url="{{ route('hrd.job-classes.update', $jobClass) }}"
+                                            data-delete-url="{{ route('hrd.job-classes.destroy', $jobClass) }}"
+                                            onclick="openEditModal(this)"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:bg-canvas border border-transparent hover:border-hairline hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
@@ -144,6 +133,98 @@
                     <button class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-600 text-white font-semibold shadow-sm">1</button>
                     <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas disabled:opacity-50" disabled>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Job Class Modal -->
+    <div id="modal-edit-jobclass" class="fixed inset-0 z-50 hidden items-center justify-center opacity-0 transition-opacity duration-300">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" onclick="closeEditModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative bg-surface rounded-2xl shadow-xl w-full max-w-lg mx-4 flex flex-col max-h-[90vh] overflow-hidden transform scale-95 transition-transform duration-300" id="modal-edit-content">
+            
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-hairline flex items-center justify-between bg-surface shrink-0">
+                <h3 class="text-lg font-bold text-ink">Edit Kelas Jabatan</h3>
+                <button type="button" onclick="closeEditModal()" class="text-muted hover:text-ink p-1 rounded-lg hover:bg-canvas transition-colors focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="form-edit-jobclass" method="POST" action="" class="flex-1 overflow-y-auto">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="is_active" value="1">
+                
+                <!-- Body -->
+                <div class="p-6 space-y-6">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Nama Kelas</label>
+                                <input type="text" id="edit_name" name="name" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Level / Kode</label>
+                                <div class="relative">
+                                    <select id="edit_code" name="code" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                                        <option value="L1">Level 1 (Staff)</option>
+                                        <option value="L2">Level 2</option>
+                                        <option value="L3">Level 3</option>
+                                        <option value="L4">Level 4</option>
+                                        <option value="L5">Level 5</option>
+                                    </select>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Deskripsi</label>
+                            <textarea id="edit_description" name="description" rows="2" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Acuan Min (Rp)</label>
+                            <input type="number" id="edit_min_salary" name="min_salary" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Acuan Maks (Rp)</label>
+                            <input type="number" id="edit_max_salary" name="max_salary" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Acuan Tunjangan (Rp)</label>
+                        <input type="number" id="edit_default_allowance" name="default_allowance" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
+                    </div>
+                </div>
+            </form>
+
+            <!-- Footer -->
+            <div class="p-4 border-t border-hairline bg-surface flex items-center justify-between shrink-0">
+                <!-- Delete Form -->
+                <form id="form-delete-jobclass" method="POST" action="" onsubmit="return confirm('Nonaktifkan kelas jabatan ini?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-danger hover:bg-red-50 hover:text-red-700 transition-colors focus:outline-none flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        Nonaktifkan
+                    </button>
+                </form>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="closeEditModal()" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-muted hover:text-ink hover:bg-canvas transition-colors focus:outline-none">
+                        Batal
+                    </button>
+                    <button type="submit" form="form-edit-jobclass" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500/50">
+                        Simpan
                     </button>
                 </div>
             </div>
@@ -267,6 +348,49 @@
         </div>
     </form>
 </div>
+</div>
+<script>
+    // JS Logic for Edit Job Class Modal
+    function openEditModal(buttonEl) {
+        const jobClass = JSON.parse(buttonEl.getAttribute('data-jobclass'));
+        
+        document.getElementById('form-edit-jobclass').action = buttonEl.getAttribute('data-url');
+        document.getElementById('form-delete-jobclass').action = buttonEl.getAttribute('data-delete-url');
+        
+        document.getElementById('edit_name').value = jobClass.name || '';
+        document.getElementById('edit_code').value = jobClass.code || '';
+        document.getElementById('edit_description').value = jobClass.description || '';
+        document.getElementById('edit_min_salary').value = jobClass.min_salary || 0;
+        document.getElementById('edit_max_salary').value = jobClass.max_salary || 0;
+        document.getElementById('edit_default_allowance').value = jobClass.default_allowance || 0;
+
+        const modal = document.getElementById('modal-edit-jobclass');
+        const content = document.getElementById('modal-edit-content');
+        
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        // Trigger reflow
+        void modal.offsetWidth;
+        
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95');
+        content.classList.add('scale-100');
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById('modal-edit-jobclass');
+        const content = document.getElementById('modal-edit-content');
+        
+        modal.classList.add('opacity-0');
+        content.classList.remove('scale-100');
+        content.classList.add('scale-95');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }, 300);
+    }
+</script>
 @endsection
 
 
