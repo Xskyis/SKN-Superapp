@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use Illuminate\Http\Request;
+
+class AnnouncementController extends Controller
+{
+    public function index(Request $request)
+    {
+        return response()->json([
+            'announcements' => Announcement::with('creator')->latest('published_at')->paginate($request->integer('per_page', 15)),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate($this->rules());
+        $data['created_by'] = $request->user()->id;
+
+        return response()->json(['announcement' => Announcement::create($data)], 201);
+    }
+
+    public function update(Request $request, Announcement $announcement)
+    {
+        $announcement->update($request->validate($this->rules()));
+
+        return response()->json(['announcement' => $announcement]);
+    }
+
+    public function destroy(Announcement $announcement)
+    {
+        $announcement->update(['is_active' => false]);
+
+        return response()->json(['message' => 'Pengumuman dinonaktifkan.']);
+    }
+
+    private function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
+            'audience' => ['nullable', 'in:all,employee,hrd,finance'],
+            'published_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date', 'after_or_equal:published_at'],
+            'is_active' => ['nullable', 'boolean'],
+        ];
+    }
+}
