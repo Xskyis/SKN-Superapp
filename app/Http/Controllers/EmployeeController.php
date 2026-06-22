@@ -113,13 +113,36 @@ class EmployeeController extends Controller
         return response()->json(['employee' => $employee->load(['user.roles', 'department', 'jobClass', 'workLocation'])]);
     }
 
-    public function update(Request $request, Employee $employee, AuditLogService $audit)
+    public function update(Request $request, Employee $employee, AuditLogService $audit, R2StorageService $storage, FaceRecognitionService $face)
     {
         $data = $request->validate($this->rules($employee->id));
         $before = $employee->toArray();
         $employee->update(collect($data)->only([
             'department_id', 'job_class_id', 'work_location_id', 'nik', 'name', 'email', 'phone', 'employment_type', 'status',
         ])->toArray());
+
+        if (! empty($data['face_photo'])) {
+            $path = $storage->putUploadedFile($data['face_photo'], 'employees/reference-faces/'.$employee->nik);
+            $enroll = $face->enroll($data['face_photo']);
+            $embedding = $enroll['embedding'] ?? $enroll['face_embedding'] ?? $enroll['data']['embedding'] ?? null;
+
+            if (! is_array($embedding)) {
+                throw ValidationException::withMessages([
+                    'face_photo' => 'AI tidak mengembalikan face embedding yang valid.',
+                ]);
+            }
+
+            $employee->update([
+                'reference_face_photo_path' => $path,
+                'face_embedding' => $embedding,
+                'face_registered_at' => now(),
+            ]);
+
+            $audit->record('employee.face_reference.enrolled', $employee, null, [
+                'reference_face_photo_path' => $path,
+                'face_registered_at' => $employee->face_registered_at,
+            ]);
+        }
 
         $audit->record('employee.updated', $employee, $before, $employee->fresh()->toArray());
 

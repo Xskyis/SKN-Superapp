@@ -3,10 +3,7 @@
 @section('title', 'Absensi - SKN Superapp')
 
 @section('content')
-@php
-    $selectedAttendance = $attendances->first();
-@endphp
-<div class="flex flex-col xl:flex-row h-full gap-4 md:gap-6">
+<div class="flex flex-col h-full gap-4 md:gap-6 pb-10">
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0">
         <!-- Header -->
@@ -25,7 +22,7 @@
                 </form>
                 <a href="{{ route('hrd.attendances.export', request()->query()) }}" class="flex items-center gap-2 bg-brand-50 border border-brand-100 px-4 py-2.5 rounded-xl text-sm font-semibold text-brand-700 hover:bg-brand-100 transition-colors shadow-sm">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                    Ekspor
+                    Ekspor Excel
                 </a>
             </div>
         </div>
@@ -93,15 +90,6 @@
                     </select>
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
-                <div class="hidden xl:block w-px h-6 bg-hairline mx-1"></div>
-                <div class="relative flex-1 sm:flex-none bg-canvas xl:bg-transparent rounded-xl xl:rounded-none min-w-[120px]">
-                    <select class="appearance-none w-full bg-transparent py-2 pl-3 pr-8 text-sm focus:ring-0 outline-none text-ink cursor-pointer font-medium">
-                        <option value="">Lokasi</option>
-                        <option value="HO">Head Office</option>
-                        <option value="Pabrik">Pabrik</option>
-                    </select>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
-                </div>
             </div>
             
             <div class="xl:ml-auto flex items-center justify-between xl:justify-end gap-4 w-full xl:w-auto px-1 xl:px-0 pt-2 xl:pt-0 border-t xl:border-t-0 border-hairline mt-2 xl:mt-0 xl:pr-2">
@@ -118,24 +106,23 @@
         </form>
 
         <!-- Table -->
-        <div class="bg-surface border border-hairline rounded-2xl flex-1 overflow-hidden flex flex-col shadow-sm">
-            <div class="overflow-x-auto flex-1">
+        <div class="bg-surface border border-hairline rounded-2xl flex-1 overflow-visible flex flex-col shadow-sm mb-4">
+            <div class="overflow-x-visible flex-1">
                 <table class="w-full text-left border-collapse">
                     <thead class="bg-canvas sticky top-0 z-10 border-b border-hairline">
                         <tr class="text-[11px] font-bold text-muted uppercase tracking-widest">
                             <th class="py-4 px-5">Pegawai</th>
                             <th class="py-4 px-4">Tanggal</th>
-                            <th class="py-4 px-4">Check-In</th>
-                            <th class="py-4 px-4">Check-Out</th>
-                            <th class="py-4 px-4">Lokasi</th>
+                            <th class="py-4 px-4">Check-In / Out</th>
+                            <th class="py-4 px-4">Lokasi / IP</th>
                             <th class="py-4 px-4">Skor Wajah</th>
                             <th class="py-4 px-4">Status</th>
-                            <th class="py-4 px-5 text-right">Aksi</th>
+                            <th class="py-4 px-5 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="text-sm divide-y divide-hairline">
                         @forelse ($attendances as $attendance)
-                            <tr class="hover:bg-canvas transition-colors">
+                            <tr class="hover:bg-canvas transition-colors {{ in_array($attendance->status, ['rejected_face', 'rejected_location']) ? 'bg-red-50/30' : '' }}">
                                 <td class="py-3 px-5">
                                     <div class="flex items-center gap-3">
                                         <img src="https://ui-avatars.com/api/?name={{ urlencode($attendance->employee?->name ?? 'Pegawai') }}&background=random" alt="{{ $attendance->employee?->name }}" class="w-10 h-10 rounded-full border border-hairline">
@@ -149,12 +136,22 @@
                                     </div>
                                 </td>
                                 <td class="py-3 px-4 text-ink">{{ optional($attendance->attendance_date)->format('d M') }}<br>{{ optional($attendance->attendance_date)->format('Y') }}</td>
-                                <td class="py-3 px-4 font-semibold text-ink num">{{ optional($attendance->check_in_at)->format('H:i') ?? '-' }}</td>
-                                <td class="py-3 px-4 font-semibold text-ink num">{{ optional($attendance->check_out_at)->format('H:i') ?? '-' }}</td>
+                                <td class="py-3 px-4 text-ink">
+                                    <div class="font-semibold num">{{ optional($attendance->check_in_at)->format('H:i') ?? '-' }}</div>
+                                    <div class="text-muted text-xs num mt-0.5">{{ optional($attendance->check_out_at)->format('H:i') ?? '-' }}</div>
+                                </td>
                                 <td class="py-3 px-4">
-                                    <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md {{ $attendance->is_location_valid ? 'bg-green-50 text-success' : 'bg-red-50 text-danger' }} text-[11px] font-bold">
-                                        {{ $attendance->is_location_valid ? 'Dalam radius' : 'Di luar radius' }}
-                                    </span>
+                                    <div class="flex flex-col gap-1">
+                                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md {{ $attendance->is_location_valid ? 'bg-green-50 text-success' : 'bg-red-50 text-danger' }} text-[11px] font-bold w-fit">
+                                            {{ $attendance->is_location_valid ? 'Dalam radius' : 'Di luar radius' }}
+                                        </span>
+                                        @if($attendance->location_name)
+                                            <div class="text-[11px] text-muted flex items-center gap-1">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                                {{ $attendance->location_name }}
+                                            </div>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="py-3 px-4">
                                     <div class="flex items-center gap-2">
@@ -165,147 +162,171 @@
                                     </div>
                                 </td>
                                 <td class="py-3 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-canvas text-ink text-[10px] font-extrabold uppercase tracking-wider">{{ str_replace('_', ' ', $attendance->status) }}</span>
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full {{ in_array($attendance->status, ['rejected_face', 'rejected_location']) ? 'bg-red-100 text-danger' : 'bg-canvas text-ink' }} text-[10px] font-extrabold uppercase tracking-wider">{{ str_replace('_', ' ', $attendance->status) }}</span>
                                 </td>
-                                <td class="py-3 px-5 text-right"></td>
+                                <td class="py-3 px-5 text-center relative">
+                                    <div class="relative" x-data="{ open: false }">
+                                        <button @click="open = !open" @click.away="open = false" class="p-2 hover:bg-hairline rounded-lg text-muted transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                                        </button>
+                                        
+                                        <!-- Dropdown Menu -->
+                                        <div x-show="open" class="absolute right-0 mt-2 w-48 bg-surface rounded-xl shadow-lg border border-hairline py-1 z-50 text-left" style="display: none;">
+                                            <button onclick="openModal('modal-detail-{{ $attendance->id }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-ink hover:bg-canvas transition-colors">
+                                                Lihat Detail
+                                            </button>
+                                            <button onclick="openModal('modal-koreksi-{{ $attendance->id }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-ink hover:bg-canvas transition-colors">
+                                                Koreksi Absensi
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Modals for this row -->
+                                    <!-- Modal Detail -->
+                                    <div id="modal-detail-{{ $attendance->id }}" class="fixed inset-0 z-[100] hidden">
+                                        <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" onclick="closeModal('modal-detail-{{ $attendance->id }}')"></div>
+                                        <div class="flex items-center justify-center min-h-screen p-4">
+                                            <div class="relative bg-surface w-full max-w-lg rounded-2xl shadow-xl overflow-hidden text-left">
+                                                <div class="p-6 border-b border-hairline flex items-center justify-between bg-canvas/50">
+                                                    <h3 class="text-lg font-bold text-ink">Detail Absensi</h3>
+                                                    <button onclick="closeModal('modal-detail-{{ $attendance->id }}')" class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                </div>
+                                                <div class="p-6 space-y-6">
+                                                    <div class="flex items-center gap-4">
+                                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($attendance->employee?->name ?? 'Pegawai') }}&background=random" class="w-14 h-14 rounded-full border border-hairline shadow-sm">
+                                                        <div>
+                                                            <div class="font-bold text-ink text-lg">{{ $attendance->employee?->name ?? 'Belum ada absensi' }}</div>
+                                                            <div class="text-sm text-muted">NIK: {{ $attendance->employee?->nik ?? '-' }} - {{ $attendance->employee?->department?->name ?? '-' }}</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="grid grid-cols-2 gap-4">
+                                                        <div class="bg-canvas p-4 rounded-xl border border-hairline">
+                                                            <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Check-In</div>
+                                                            <div class="text-xl font-bold text-ink num">{{ optional($attendance->check_in_at)->format('H:i') ?? '-' }}</div>
+                                                            @if($attendance->location_name)
+                                                                <div class="text-xs text-muted mt-2 truncate">{{ $attendance->location_name }}</div>
+                                                            @endif
+                                                        </div>
+                                                        <div class="bg-canvas p-4 rounded-xl border border-hairline">
+                                                            <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Check-Out</div>
+                                                            <div class="text-xl font-bold text-ink num">{{ optional($attendance->check_out_at)->format('H:i') ?? '-' }}</div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="bg-surface border border-hairline p-4 rounded-xl flex items-center justify-between">
+                                                        <div>
+                                                            <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Verifikasi Wajah</div>
+                                                            <div class="text-lg font-bold text-ink num">{{ number_format((float) ($attendance->face_similarity ?? 0), 1) }}%</div>
+                                                        </div>
+                                                        <div class="w-16 h-16 rounded-xl bg-ink overflow-hidden shrink-0 shadow-sm relative">
+                                                            <img src="https://ui-avatars.com/api/?name=Face&background=1E2A32&color=fff" class="w-full h-full object-cover opacity-80">
+                                                            <div class="absolute inset-0 border-2 border-{{ $attendance->is_face_verified ? 'success' : 'danger' }}/80 rounded-lg"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Modal Koreksi -->
+                                    <div id="modal-koreksi-{{ $attendance->id }}" class="fixed inset-0 z-[100] hidden">
+                                        <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" onclick="closeModal('modal-koreksi-{{ $attendance->id }}')"></div>
+                                        <div class="flex items-center justify-center min-h-screen p-4">
+                                            <div class="relative bg-surface w-full max-w-md rounded-2xl shadow-xl overflow-hidden text-left">
+                                                <div class="p-6 border-b border-hairline flex items-center justify-between bg-canvas/50">
+                                                    <h3 class="text-lg font-bold text-ink">Koreksi Absensi</h3>
+                                                    <button onclick="closeModal('modal-koreksi-{{ $attendance->id }}')" class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                </div>
+                                                <div class="p-6">
+                                                    <form method="POST" action="{{ route('hrd.attendances.correct', $attendance) }}" class="space-y-4">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <div>
+                                                            <label class="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Status Absensi</label>
+                                                            <select name="status" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-brand-500">
+                                                                @foreach (['present' => 'Hadir', 'late' => 'Terlambat', 'field_duty' => 'Tugas Luar', 'rejected_face' => 'Ditolak Wajah', 'rejected_location' => 'Ditolak Lokasi'] as $value => $label)
+                                                                    <option value="{{ $value }}" @selected($attendance->status === $value)>{{ $label }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Keterlambatan (Menit)</label>
+                                                            <input type="number" name="late_minutes" value="{{ $attendance->late_minutes ?? 0 }}" min="0" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-brand-500" placeholder="Menit terlambat">
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide">Catatan Koreksi</label>
+                                                            <textarea name="correction_note" rows="3" required class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm text-ink outline-none focus:ring-2 focus:ring-brand-500" placeholder="Berikan alasan koreksi..."></textarea>
+                                                        </div>
+                                                        
+                                                        <div class="pt-4 flex gap-3">
+                                                            <button type="button" onclick="closeModal('modal-koreksi-{{ $attendance->id }}')" class="flex-1 px-4 py-2.5 border border-hairline text-ink font-semibold rounded-xl hover:bg-canvas transition-colors">Batal</button>
+                                                            <button type="submit" class="flex-1 px-4 py-2.5 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700 transition-colors shadow-sm">Simpan</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-8 px-5 text-center text-muted">Belum ada data absensi.</td>
+                                <td colspan="7" class="py-8 px-5 text-center text-muted">Belum ada data absensi.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
             
-            <div class="p-4 border-t border-hairline flex items-center justify-between text-sm text-muted bg-surface">
-                <span>Menampilkan {{ $attendances->firstItem() ?? 0 }}-{{ $attendances->lastItem() ?? 0 }} dari {{ $attendances->total() }} data</span>
+            <div class="p-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-sm text-muted bg-surface gap-4">
+                <div class="flex items-center gap-3">
+                    <span>Menampilkan {{ $attendances->firstItem() ?? 0 }}-{{ $attendances->lastItem() ?? 0 }} dari {{ $attendances->total() }} data</span>
+                    <div class="w-px h-4 bg-hairline"></div>
+                    <form method="GET" action="{{ route('hrd.attendances.page') }}" class="flex items-center gap-2" id="perPageForm">
+                        @foreach(request()->except('per_page', 'page') as $key => $value)
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endforeach
+                        <label for="per_page" class="text-xs font-semibold">Tampilkan:</label>
+                        <select name="per_page" id="per_page" onchange="document.getElementById('perPageForm').submit()" class="bg-canvas border border-hairline rounded-lg px-2 py-1 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-brand-500">
+                            <option value="10" @selected(request('per_page', 10) == 10)>10</option>
+                            <option value="25" @selected(request('per_page') == 25)>25</option>
+                            <option value="50" @selected(request('per_page') == 50)>50</option>
+                            <option value="100" @selected(request('per_page') == 100)>100</option>
+                        </select>
+                    </form>
+                </div>
                 <div class="flex items-center gap-2">
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas disabled:opacity-50" disabled>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                    </button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-600 text-white font-semibold shadow-sm">1</button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas font-medium">2</button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas font-medium">3</button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                    </button>
+                    {{ $attendances->links('pagination::tailwind') }}
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Right Detail Panel -->
-    <div class="w-full xl:w-[340px] shrink-0 bg-surface border border-hairline rounded-2xl shadow-sm flex flex-col h-auto xl:h-full overflow-hidden">
-        <!-- Panel Header -->
-        <div class="p-6 border-b border-hairline flex items-start justify-between">
-            <div class="flex items-center gap-3">
-                <img src="https://ui-avatars.com/api/?name={{ urlencode($selectedAttendance?->employee?->name ?? 'Pegawai') }}&background=1E2A32&color=fff" alt="{{ $selectedAttendance?->employee?->name ?? 'Pegawai' }}" class="w-12 h-12 rounded-full shadow-sm">
-                <div>
-                    <div class="font-bold text-ink text-base">{{ $selectedAttendance?->employee?->name ?? 'Belum ada absensi' }}</div>
-                    <div class="text-[11px] text-muted flex items-center gap-1 mt-0.5">
-                        <span>NIK: {{ $selectedAttendance?->employee?->nik ?? '-' }} - {{ $selectedAttendance?->employee?->department?->name ?? '-' }}</span>
-                    </div>
-                    <div class="mt-1.5">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-green-50 text-success text-[9px] font-extrabold uppercase tracking-wider border border-green-100">{{ str_replace('_', ' ', $selectedAttendance?->status ?? '-') }}</span>
-                    </div>
-                </div>
-            </div>
-            <button class="text-muted hover:text-ink transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-        </div>
-
-        <!-- Panel Content -->
-        <div class="flex-1 overflow-y-auto p-6 space-y-6">
-            
-            <!-- Lokasi Check-in -->
-            <section>
-                <h3 class="text-[11px] font-bold text-muted uppercase tracking-widest mb-3">Lokasi Check-In</h3>
-                
-                <div class="w-full h-32 bg-blue-50/50 border border-blue-100 rounded-xl mb-3 relative overflow-hidden flex items-center justify-center">
-                    <!-- Fake Map graphic -->
-                    <div class="absolute w-full h-full opacity-20 pointer-events-none" style="background-image: radial-gradient(#3B82F6 1px, transparent 1px); background-size: 10px 10px;"></div>
-                    
-                    <!-- Radar circles -->
-                    <div class="relative w-16 h-16 rounded-full border border-info/30 flex items-center justify-center">
-                        <div class="w-10 h-10 rounded-full border border-info/40 bg-info/5 flex items-center justify-center">
-                            <!-- Dot -->
-                            <div class="w-2.5 h-2.5 bg-info rounded-full shadow-sm ring-4 ring-white"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="flex items-center gap-1.5 text-success font-semibold text-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-                    {{ $selectedAttendance?->workLocation?->name ?? '-' }} ({{ $selectedAttendance?->distance_meters ?? 0 }}m)
-                </div>
-            </section>
-            
-            <hr class="border-hairline">
-            
-            <!-- Verifikasi Wajah -->
-            <section>
-                <h3 class="text-[11px] font-bold text-muted uppercase tracking-widest mb-3">Verifikasi Wajah</h3>
-                
-                <div class="flex gap-4">
-                    <div class="w-36 h-36 rounded-xl bg-ink relative overflow-hidden shrink-0 shadow-sm">
-                        <!-- Image with face -->
-                        <img src="https://ui-avatars.com/api/?name={{ urlencode($selectedAttendance?->employee?->name ?? 'Face') }}&background=1E2A32&color=fff" alt="Face verification" class="w-full h-full object-cover opacity-80 mix-blend-luminosity">
-                        
-                        <!-- AI bounding box overlay -->
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="w-16 h-20 border-2 border-success/80 rounded-lg relative">
-                                <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-success"></div>
-                                <div class="absolute -top-1 -right-1 w-2 h-2 border-t-2 border-r-2 border-success"></div>
-                                <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b-2 border-l-2 border-success"></div>
-                                <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-success"></div>
-                            </div>
-                        </div>
-                        
-                        <!-- Similarity tag -->
-                        <div class="absolute bottom-2 left-2 bg-surface/95 backdrop-blur-sm border border-white/20 rounded-full px-2.5 py-1 flex items-center gap-1.5 shadow-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-success"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-                            <span class="text-[10px] font-bold text-ink">Similarity {{ number_format((float) ($selectedAttendance?->face_similarity ?? 0), 1) }}%</span>
-                        </div>
-                    </div>
-                    
-                    <div class="flex flex-col justify-between py-1">
-                        <div>
-                            <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-0.5">Jam Masuk</div>
-                            <div class="text-xl font-bold text-ink num">{{ optional($selectedAttendance?->check_in_at)->format('H:i') ?? '-' }}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-0.5">Jam Keluar</div>
-                            <div class="text-xl font-bold text-ink num">{{ optional($selectedAttendance?->check_out_at)->format('H:i') ?? '-' }}</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-0.5">Durasi Kerja</div>
-                            <div class="text-sm font-bold text-success num">9j 10m</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Panel Footer -->
-        <div class="p-6 border-t border-hairline bg-surface shrink-0">
-            <form method="POST" action="{{ $selectedAttendance ? route('hrd.attendances.correct', $selectedAttendance) : '#' }}" class="space-y-3">
-                @csrf
-                @method('PATCH')
-                <select name="status" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm font-semibold text-ink">
-                    @foreach (['present' => 'Hadir', 'late' => 'Terlambat', 'field_duty' => 'Tugas Luar', 'rejected_face' => 'Ditolak Wajah', 'rejected_location' => 'Ditolak Lokasi'] as $value => $label)
-                        <option value="{{ $value }}" @selected($selectedAttendance?->status === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <input type="number" name="late_minutes" value="{{ $selectedAttendance?->late_minutes ?? 0 }}" min="0" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm font-semibold text-ink" placeholder="Menit terlambat">
-                <textarea name="correction_note" rows="2" required class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm text-ink" placeholder="Catatan koreksi HRD"></textarea>
-                <button class="w-full flex items-center justify-center gap-2 bg-info text-white font-semibold py-3 rounded-xl hover:bg-blue-700 transition-colors shadow-sm" @disabled(! $selectedAttendance)>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3z"/><path d="M3 4h8s-.5 4.25-3 5.5S3 4 3 4z"/></svg>
-                Koreksi Absensi
-                </button>
-            </form>
         </div>
     </div>
 </div>
+
+<script>
+function openModal(id) {
+    const el = document.getElementById(id);
+    if(el) {
+        el.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if(el) {
+        el.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+}
+</script>
+
+<!-- Add Alpine.js for dropdowns -->
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
 @endsection

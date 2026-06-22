@@ -60,8 +60,10 @@ class AttendanceController extends Controller
                 'work_location_id' => $employee->work_location_id,
                 'assignment_id' => $assignment?->id,
                 'check_in_at' => $now,
-                'check_in_latitude' => $data['latitude'],
-                'check_in_longitude' => $data['longitude'],
+                'check_in_latitude' => $data['latitude'] ?? null,
+                'check_in_longitude' => $data['longitude'] ?? null,
+                'ip_address' => $request->ip(),
+                'location_name' => $this->fetchLocationName($request->ip()),
                 'distance_meters' => $distanceMeters,
                 'face_similarity' => $faceResult['similarity'],
                 'status' => $status,
@@ -139,12 +141,9 @@ class AttendanceController extends Controller
             'check_out_at' => now(),
             'check_out_latitude' => $data['latitude'],
             'check_out_longitude' => $data['longitude'],
-            'distance_meters' => $locationResult['distance_meters'],
-            'face_similarity' => $faceResult['similarity'],
-            'is_face_verified' => DB::raw('true'),
-            'is_location_valid' => DB::raw('true'),
-            'face_error_message' => null,
-            'location_error_message' => null,
+            'ip_address' => $request->ip(),
+            'location_name' => $attendance->location_name ?? $this->fetchLocationName($request->ip()),
+            'location_error_message' => $locationCheck['is_valid'] ? $attendance->location_error_message : 'GPS pulang di luar geofence.',
         ]);
 
         $audit->record('attendance.check_out', $attendance, $before, $attendance->fresh()->toArray());
@@ -170,50 +169,24 @@ class AttendanceController extends Controller
         }
     }
 
-    private function verifyLocation($employee, ?Assignment $assignment, float $latitude, float $longitude, GeofencingService $geofencing): array
+    private function fetchLocationName(?string $ip): ?string
     {
-        if ($assignment && $assignment->type === 'field_duty' && $assignment->latitude !== null && $assignment->longitude !== null && $assignment->radius_meters !== null) {
-            return $geofencing->validateAssignment($assignment, $latitude, $longitude);
-        }
-
-        return $geofencing->validateWorkLocation($employee->workLocation, $latitude, $longitude);
-    }
-
-    private function resolveFieldDutyAssignment($employee, mixed $assignmentId, Carbon $date): ?Assignment
-    {
-        if (empty($assignmentId)) {
+        if (empty($ip) || in_array($ip, ['127.0.0.1', '::1'])) {
             return null;
         }
 
-        $assignment = Assignment::whereKey($assignmentId)
-            ->where('type', 'field_duty')
-            ->where('status', 'published')
-            ->whereDate('start_date', '<=', $date->toDateString())
-            ->where(function ($query) use ($date) {
-                $query->whereNull('end_date')
-                    ->orWhereDate('end_date', '>=', $date->toDateString());
-            })
-            ->where(function ($query) use ($employee) {
-                $query->where('employee_id', $employee->id);
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}");
+            if ($response->successful() && $response->json('status') === 'success') {
+                $city = $response->json('city');
+                $region = $response->json('regionName');
+                return $city . ($region ? ', ' . $region : '');
+            }
+        } catch (Throwable) {
+            return null;
+        }
 
-                if ($employee->department_id) {
-                    $query->orWhere(function ($query) use ($employee) {
-                        $query->whereNull('employee_id')
-                            ->where('department_id', $employee->department_id);
-                    });
-                }
-
-                $query->orWhere(function ($query) {
-                    $query->whereNull('employee_id')
-                        ->whereNull('department_id');
-                });
-            })
-            ->first();
-
-        abort_if(! $assignment, 422, 'Tugas luar tidak valid untuk pegawai atau tanggal ini.');
-        abort_if($assignment->latitude === null || $assignment->longitude === null || $assignment->radius_meters === null, 422, 'Tugas luar belum memiliki titik geofence.');
-
-        return $assignment;
+        return null;
     }
 
     private function faceThresholdPercent(): float

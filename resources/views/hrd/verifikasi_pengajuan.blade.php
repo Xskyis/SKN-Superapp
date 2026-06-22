@@ -3,7 +3,7 @@
 @section('title', 'Verifikasi Pengajuan - SKN Superapp')
 
 @section('content')
-<div class="flex flex-col xl:flex-row h-full gap-4 md:gap-6">
+<div class="flex flex-col h-full gap-4 md:gap-6 pb-10">
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0">
         <!-- Header -->
@@ -43,43 +43,48 @@
         </div>
 
         <!-- Filter Bar -->
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-6 bg-surface p-3 sm:p-2 rounded-2xl border border-hairline shadow-sm">
+        <form method="GET" action="{{ route('hrd.verifications.page') }}" class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-6 bg-surface p-3 sm:p-2 rounded-2xl border border-hairline shadow-sm">
             <div class="flex flex-col sm:flex-row flex-1 gap-3 w-full">
                 <div class="relative flex-1 sm:max-w-[320px]">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="text" placeholder="Cari nama / NIK..." class="w-full bg-canvas sm:bg-transparent rounded-xl sm:rounded-none border-none py-2 pl-9 pr-3 text-sm focus:ring-0 outline-none text-ink placeholder-muted">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / NIK..." class="w-full bg-canvas sm:bg-transparent rounded-xl sm:rounded-none border-none py-2 pl-9 pr-3 text-sm focus:ring-0 outline-none text-ink placeholder-muted">
                 </div>
                 
                 <div class="relative border-t sm:border-t-0 sm:border-l border-hairline pt-2 sm:pt-0 sm:pl-3">
-                    <select class="appearance-none bg-transparent py-2 pl-3 pr-8 text-sm focus:ring-0 outline-none text-ink font-semibold cursor-pointer w-full sm:w-auto">
+                    <select name="type" class="appearance-none bg-transparent py-2 pl-3 pr-8 text-sm focus:ring-0 outline-none text-ink font-semibold cursor-pointer w-full sm:w-auto">
                         <option value="">Semua Jenis</option>
-                        <option value="cuti">Cuti</option>
-                        <option value="sakit">Sakit</option>
-                        <option value="lembur">Lembur</option>
+                        <option value="cuti" @selected(request('type') == 'cuti')>Cuti</option>
+                        <option value="sakit" @selected(request('type') == 'sakit')>Sakit</option>
+                        <option value="izin" @selected(request('type') == 'izin')>Izin</option>
+                        <option value="lembur" @selected(request('type') == 'lembur')>Lembur</option>
                     </select>
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none sm:top-1/2 sm:-translate-y-1/2"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
 
                 <div class="relative border-t sm:border-t-0 sm:border-l border-hairline pt-2 sm:pt-0 sm:pl-3">
-                    <select class="appearance-none bg-transparent py-2 pl-3 pr-8 text-sm focus:ring-0 outline-none text-ink font-semibold cursor-pointer w-full sm:w-auto">
+                    <select name="department_id" class="appearance-none bg-transparent py-2 pl-3 pr-8 text-sm focus:ring-0 outline-none text-ink font-semibold cursor-pointer w-full sm:w-auto">
                         <option value="">Departemen</option>
-                        <option value="finance">Finance</option>
-                        <option value="it">IT</option>
+                        @foreach($departments as $dept)
+                            <option value="{{ $dept->id }}" @selected(request('department_id') == $dept->id)>{{ $dept->name }}</option>
+                        @endforeach
                     </select>
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none sm:top-1/2 sm:-translate-y-1/2"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
                 
-                <div class="pt-2 sm:pt-0 sm:pl-3 border-t sm:border-t-0 sm:border-l border-hairline flex items-center">
-                    <button class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors w-full sm:w-auto text-center py-2 sm:py-0 px-3">
+                <div class="pt-2 sm:pt-0 sm:pl-3 border-t sm:border-t-0 sm:border-l border-hairline flex items-center gap-2">
+                    <a href="{{ route('hrd.verifications.page') }}" class="text-sm font-semibold text-muted hover:text-ink transition-colors w-full sm:w-auto text-center py-2 sm:py-0 px-3">
                         Reset
+                    </a>
+                    <button type="submit" class="text-sm font-bold text-brand-600 hover:text-brand-700 transition-colors w-full sm:w-auto text-center py-2 sm:py-0 px-3">
+                        Terapkan
                     </button>
                 </div>
             </div>
-        </div>
+        </form>
 
         <!-- Table -->
-        <div class="bg-surface border border-hairline rounded-2xl flex-1 overflow-hidden flex flex-col shadow-sm">
-            <div class="overflow-x-auto flex-1">
+        <div class="bg-surface border border-hairline rounded-2xl flex-1 overflow-visible flex flex-col shadow-sm">
+            <div class="overflow-x-visible flex-1">
                 <table class="w-full text-left border-collapse min-w-[800px]">
                     <thead class="bg-canvas sticky top-0 z-10 border-b border-hairline">
                         <tr class="text-[11px] font-bold text-muted uppercase tracking-widest">
@@ -88,7 +93,8 @@
                             <th class="py-4 px-6">Detail</th>
                             <th class="py-4 px-6">Lampiran</th>
                             <th class="py-4 px-6">Diajukan</th>
-                            <th class="py-4 px-6 text-right">Aksi</th>
+                            <th class="py-4 px-6">Status</th>
+                            <th class="py-4 px-6 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="text-sm divide-y divide-hairline">
@@ -121,35 +127,151 @@
                                     {{ optional($request['created_at'])->format('d M') }}
                                 </td>
                                 <td class="py-4 px-6">
-                                    <div class="flex flex-wrap justify-end gap-2">
-                                        <button
-                                            type="button"
-                                            onclick="showRequestDetail(this)"
-                                            data-name="{{ e($request['employee']?->name ?? '-') }}"
-                                            data-meta="{{ e(($request['employee']?->department?->name ?? '-').' - NIK: '.($request['employee']?->nik ?? '-')) }}"
-                                            data-label="{{ e($request['label']) }}"
-                                            data-status="{{ e(ucfirst($request['status'])) }}"
-                                            data-detail="{{ e($request['detail']) }}"
-                                            data-reason="{{ e($request['reason'] ?: '-') }}"
-                                            data-created="{{ e(optional($request['created_at'])->format('d M Y H:i')) }}"
-                                            data-attachment="{{ e($request['attachment_path'] ?: '-') }}"
-                                            data-approve="{{ $request['approve_route'] }}"
-                                            data-reject="{{ $request['reject_route'] }}"
-                                            class="px-3 py-1.5 bg-brand-50 text-brand-600 text-xs font-bold rounded-lg hover:bg-brand-100"
-                                        >Detail</button>
-                                        @if ($request['status'] === 'pending')
-                                            <form method="POST" action="{{ $request['approve_route'] }}">
-                                                @csrf
-                                                <button class="px-3 py-1.5 bg-green-50 text-success text-xs font-bold rounded-lg hover:bg-green-100">Setujui</button>
-                                            </form>
-                                            <form method="POST" action="{{ $request['reject_route'] }}">
-                                                @csrf
-                                                <button class="px-3 py-1.5 bg-red-50 text-danger text-xs font-bold rounded-lg hover:bg-red-100">Tolak</button>
-                                            </form>
-                                        @else
-                                            <span class="px-3 py-1.5 bg-canvas text-muted text-xs font-bold rounded-lg">{{ ucfirst($request['status']) }}</span>
-                                        @endif
+                                    @php
+                                        $statusClass = match($request['status']) {
+                                            'approved' => 'bg-green-50 text-success',
+                                            'rejected' => 'bg-red-50 text-danger',
+                                            default => 'bg-amber-50 text-amber-600',
+                                        };
+                                        $statusLabel = match($request['status']) {
+                                            'approved' => 'Disetujui',
+                                            'rejected' => 'Ditolak',
+                                            default => 'Menunggu',
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest {{ $statusClass }}">
+                                        {{ $statusLabel }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-6 text-center">
+                                    <div x-data="{ open: false }" @click.away="open = false" class="relative inline-block text-left">
+                                        <button @click="open = !open" class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                                        </button>
+                                        <div x-show="open" class="absolute right-0 mt-2 w-48 bg-surface rounded-xl shadow-lg border border-hairline py-1 z-50 text-left" style="display: none;">
+                                            <button onclick="openModal('modal-detail-{{ $request['source'] }}-{{ $request['id'] }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-ink hover:bg-canvas transition-colors">
+                                                Lihat Detail
+                                            </button>
+                                            @if ($request['status'] === 'pending')
+                                            <button onclick="openModal('modal-approve-{{ $request['source'] }}-{{ $request['id'] }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-success hover:bg-green-50 transition-colors">
+                                                Setujui Pengajuan
+                                            </button>
+                                            <button onclick="openModal('modal-reject-{{ $request['source'] }}-{{ $request['id'] }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-danger hover:bg-red-50 transition-colors">
+                                                Tolak Pengajuan
+                                            </button>
+                                            @endif
+                                        </div>
                                     </div>
+                                    
+                                    <!-- Modals -->
+                                    <!-- Detail Modal -->
+                                    <div id="modal-detail-{{ $request['source'] }}-{{ $request['id'] }}" class="fixed inset-0 z-[100] hidden text-left">
+                                        <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" onclick="closeModal('modal-detail-{{ $request['source'] }}-{{ $request['id'] }}')"></div>
+                                        <div class="flex items-center justify-center min-h-screen p-4">
+                                            <div class="relative bg-surface w-full max-w-lg rounded-2xl shadow-xl overflow-hidden text-left">
+                                                <div class="p-6 border-b border-hairline flex items-center justify-between bg-canvas/50">
+                                                    <h3 class="text-lg font-bold text-ink">Detail Pengajuan</h3>
+                                                    <button onclick="closeModal('modal-detail-{{ $request['source'] }}-{{ $request['id'] }}')" class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                </div>
+                                                <div class="p-6 space-y-6">
+                                                    <div class="flex items-center gap-4">
+                                                        <div class="w-14 h-14 rounded-full bg-brand-50 text-brand-600 font-bold flex items-center justify-center border border-hairline shadow-sm text-xl">{{ strtoupper(substr($request['employee']?->name ?? 'P', 0, 2)) }}</div>
+                                                        <div>
+                                                            <div class="font-bold text-ink text-lg">{{ $request['employee']?->name ?? '-' }}</div>
+                                                            <div class="text-sm text-muted">NIK: {{ $request['employee']?->nik ?? '-' }} - {{ $request['employee']?->department?->name ?? '-' }}</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="grid grid-cols-2 gap-4">
+                                                        <div class="bg-canvas p-4 rounded-xl border border-hairline">
+                                                            <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Diajukan</div>
+                                                            <div class="font-semibold text-ink text-sm">{{ optional($request['created_at'])->format('d M Y H:i') ?? '-' }}</div>
+                                                        </div>
+                                                        <div class="bg-canvas p-4 rounded-xl border border-hairline">
+                                                            <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1">Periode/Jam</div>
+                                                            <div class="font-semibold text-ink text-sm">{{ $request['detail'] }}</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div>
+                                                        <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1.5">Alasan</div>
+                                                        <div class="text-sm text-ink leading-relaxed p-4 rounded-xl border border-hairline bg-canvas">{{ $request['reason'] ?: '-' }}</div>
+                                                    </div>
+                                                    
+                                                    @if($request['attachment_path'])
+                                                    <div>
+                                                        <div class="text-[11px] font-bold text-muted uppercase tracking-widest mb-1.5">Lampiran Dokumen</div>
+                                                        <a href="{{ Storage::url($request['attachment_path']) }}" target="_blank" class="inline-flex items-center gap-2 text-sm text-brand-600 hover:text-brand-700 font-bold p-4 rounded-xl border border-hairline bg-canvas hover:bg-surface transition-colors w-full">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                                            Lihat Lampiran Dokumen
+                                                        </a>
+                                                    </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if ($request['status'] === 'pending')
+                                    <!-- Approve Modal -->
+                                    <div id="modal-approve-{{ $request['source'] }}-{{ $request['id'] }}" class="fixed inset-0 z-[100] hidden text-left">
+                                        <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" onclick="closeModal('modal-approve-{{ $request['source'] }}-{{ $request['id'] }}')"></div>
+                                        <div class="flex items-center justify-center min-h-screen p-4">
+                                            <div class="relative bg-surface w-full max-w-md rounded-2xl shadow-xl overflow-hidden text-left">
+                                                <div class="p-6 border-b border-hairline flex items-center justify-between bg-green-50/50">
+                                                    <h3 class="text-lg font-bold text-success">Setujui Pengajuan</h3>
+                                                    <button onclick="closeModal('modal-approve-{{ $request['source'] }}-{{ $request['id'] }}')" class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                </div>
+                                                <form method="POST" action="{{ $request['approve_route'] }}" class="p-6 space-y-6">
+                                                    @csrf
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Catatan Verifikasi (Opsional)</label>
+                                                        <textarea name="note" rows="3" class="w-full bg-canvas border border-hairline rounded-xl p-3 text-sm focus:ring-2 focus:ring-success/50 outline-none transition-shadow" placeholder="Tambahkan catatan persetujuan jika perlu..."></textarea>
+                                                    </div>
+                                                    <div class="flex items-center gap-3 justify-end pt-2">
+                                                        <button type="button" onclick="closeModal('modal-approve-{{ $request['source'] }}-{{ $request['id'] }}')" class="px-4 py-2 rounded-xl text-sm font-semibold text-muted hover:bg-canvas transition-colors">Batal</button>
+                                                        <button type="submit" class="px-6 py-2 rounded-xl text-sm font-bold bg-success text-white hover:bg-green-700 shadow-sm transition-colors flex items-center gap-2">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                                            Setujui Pengajuan
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Reject Modal -->
+                                    <div id="modal-reject-{{ $request['source'] }}-{{ $request['id'] }}" class="fixed inset-0 z-[100] hidden text-left">
+                                        <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" onclick="closeModal('modal-reject-{{ $request['source'] }}-{{ $request['id'] }}')"></div>
+                                        <div class="flex items-center justify-center min-h-screen p-4">
+                                            <div class="relative bg-surface w-full max-w-md rounded-2xl shadow-xl overflow-hidden text-left">
+                                                <div class="p-6 border-b border-hairline flex items-center justify-between bg-red-50/50">
+                                                    <h3 class="text-lg font-bold text-danger">Tolak Pengajuan</h3>
+                                                    <button onclick="closeModal('modal-reject-{{ $request['source'] }}-{{ $request['id'] }}')" class="p-2 text-muted hover:text-ink hover:bg-canvas rounded-lg transition-colors">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                    </button>
+                                                </div>
+                                                <form method="POST" action="{{ $request['reject_route'] }}" class="p-6 space-y-6">
+                                                    @csrf
+                                                    <div>
+                                                        <label class="block text-[11px] font-bold text-muted uppercase tracking-widest mb-2">Alasan Penolakan (Opsional)</label>
+                                                        <textarea name="note" rows="3" class="w-full bg-canvas border border-hairline rounded-xl p-3 text-sm focus:ring-2 focus:ring-danger/50 outline-none transition-shadow" placeholder="Jelaskan alasan pengajuan ditolak..."></textarea>
+                                                    </div>
+                                                    <div class="flex items-center gap-3 justify-end pt-2">
+                                                        <button type="button" onclick="closeModal('modal-reject-{{ $request['source'] }}-{{ $request['id'] }}')" class="px-4 py-2 rounded-xl text-sm font-semibold text-muted hover:bg-canvas transition-colors">Batal</button>
+                                                        <button type="submit" class="px-6 py-2 rounded-xl text-sm font-bold bg-danger text-white hover:bg-red-700 shadow-sm transition-colors">
+                                                            Tolak Pengajuan
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -161,146 +283,46 @@
                 </table>
             </div>
             
-            <div class="p-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-sm text-muted bg-surface gap-3 sm:gap-0">
-                <span>Menampilkan {{ $requests->count() }} dari {{ $requests->count() }} entri</span>
-                <div class="flex items-center gap-2">
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas disabled:opacity-50" disabled>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                    </button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center bg-brand-600 text-white font-semibold shadow-sm">1</button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas">2</button>
-                    <button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-canvas">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Right Drawer Panel (Detail Pengajuan) -->
-    <div id="panelDetailPengajuan" class="hidden w-full xl:w-[460px] shrink-0 bg-surface border border-hairline rounded-2xl shadow-sm flex-col h-auto xl:h-full overflow-hidden">
-        <div class="p-6 border-b border-hairline flex items-center justify-between bg-surface z-10 shrink-0">
-            <h2 class="text-xl font-bold text-ink">Detail Pengajuan</h2>
-            <button onclick="const p = document.getElementById('panelDetailPengajuan'); p.classList.add('hidden'); p.classList.remove('flex');" class="text-muted hover:text-ink p-1.5 -mr-2 transition-colors rounded-lg hover:bg-canvas">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-        </div>
-
-        <div class="flex-1 overflow-y-auto bg-surface">
-            <div class="p-6 pb-4">
-                <div class="flex items-center gap-4 mb-4">
-                    <div id="detailInitial" class="w-14 h-14 rounded-full bg-brand-50 text-brand-600 font-bold flex items-center justify-center border border-hairline shadow-sm">PG</div>
-                    <div>
-                        <div id="detailName" class="font-bold text-lg text-ink">Pilih pengajuan</div>
-                        <div id="detailMeta" class="text-xs text-muted font-medium mt-0.5">Detail akan muncul dari data pengajuan yang diklik.</div>
-                    </div>
+            <div class="p-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-sm text-muted bg-surface gap-4">
+                <div class="flex items-center gap-3">
+                    <span>Menampilkan {{ $requests->firstItem() ?? 0 }}-{{ $requests->lastItem() ?? 0 }} dari {{ $requests->total() }} entri</span>
+                    <div class="w-px h-4 bg-hairline"></div>
+                    <form method="GET" action="{{ route('hrd.verifications.page') }}" class="flex items-center gap-2" id="perPageForm">
+                        @foreach(request()->except('per_page', 'page') as $key => $value)
+                            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                        @endforeach
+                        <label for="per_page" class="text-xs font-semibold">Tampilkan:</label>
+                        <select name="per_page" id="per_page" onchange="document.getElementById('perPageForm').submit()" class="bg-canvas border border-hairline rounded-lg px-2 py-1 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-brand-500">
+                            <option value="10" @selected(request('per_page', 10) == 10)>10</option>
+                            <option value="25" @selected(request('per_page') == 25)>25</option>
+                            <option value="50" @selected(request('per_page') == 50)>50</option>
+                            <option value="100" @selected(request('per_page') == 100)>100</option>
+                        </select>
+                    </form>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span id="detailLabel" class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">-</span>
-                    <span id="detailStatus" class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-amber-50 text-amber-600">-</span>
+                    {{ $requests->links('pagination::tailwind') }}
                 </div>
             </div>
-
-            <hr class="border-hairline border-t">
-
-            <div class="p-6 space-y-6">
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Diajukan</div>
-                        <div id="detailCreated" class="font-semibold text-ink text-sm">-</div>
-                    </div>
-                    <div>
-                        <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Periode/Jam</div>
-                        <div id="detailPeriod" class="font-semibold text-ink text-sm">-</div>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1.5">Alasan</div>
-                    <div id="detailReason" class="text-sm text-ink leading-relaxed">-</div>
-                </div>
-
-                <div>
-                    <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Lampiran Dokumen</div>
-                    <div class="rounded-xl border border-hairline bg-canvas p-4 text-sm text-muted">
-                        <span id="detailAttachment" class="break-all">-</span>
-                    </div>
-                </div>
-
-                <div class="bg-brand-50/50 border border-brand-100 rounded-xl p-4 flex gap-3">
-                    <div class="text-brand-600 shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y2="16"/></svg>
-                    </div>
-                    <div class="text-xs text-brand-700 leading-relaxed font-medium">
-                        Keputusan HRD akan tercatat pada status history dan audit log.
-                    </div>
-                </div>
-            </div>
-
-            <hr class="border-hairline border-t">
-
-            <div class="p-6">
-                <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-4">Timeline Pengajuan</div>
-                <div class="relative pl-6 space-y-6">
-                    <div class="absolute left-[11px] top-2 bottom-2 w-px bg-hairline"></div>
-                    <div class="relative">
-                        <div class="absolute -left-[29px] top-1 w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center ring-4 ring-surface">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                        </div>
-                        <div>
-                            <div id="detailTimelineSubmitter" class="font-bold text-sm text-ink mb-0.5">Diajukan oleh -</div>
-                            <div id="detailTimelineCreated" class="text-[11px] text-muted">-</div>
-                        </div>
-                    </div>
-                    <div class="relative">
-                        <div class="absolute -left-[29px] top-1 w-5 h-5 rounded-full bg-surface border-2 border-amber-500 flex items-center justify-center ring-4 ring-surface">
-                            <div class="w-1.5 h-1.5 bg-amber-500 rounded-full"></div>
-                        </div>
-                        <div>
-                            <div class="font-bold text-sm text-ink mb-0.5">Menunggu/riwayat keputusan HRD</div>
-                            <div class="text-[11px] text-muted">Status diproses dari database</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="p-6 border-t border-hairline bg-surface flex items-center justify-end gap-3 shrink-0">
-            <form id="detailRejectForm" method="POST" action="#">
-                @csrf
-                <button class="px-6 py-2.5 rounded-xl text-sm font-bold text-danger bg-surface border border-danger/30 hover:bg-red-50 hover:border-danger transition-colors w-full sm:w-auto text-center">Tolak Pengajuan</button>
-            </form>
-            <form id="detailApproveForm" method="POST" action="#">
-                @csrf
-                <button class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm transition-colors w-full sm:w-auto text-center flex items-center justify-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                    Setujui
-                </button>
-            </form>
         </div>
     </div>
 </div>
-<script>
-    function showRequestDetail(button) {
-        const panel = document.getElementById('panelDetailPengajuan');
-        panel.classList.remove('hidden');
-        panel.classList.add('flex');
 
-        const name = button.dataset.name || '-';
-        document.getElementById('detailInitial').textContent = name.slice(0, 2).toUpperCase();
-        document.getElementById('detailName').textContent = name;
-        document.getElementById('detailMeta').textContent = button.dataset.meta || '-';
-        document.getElementById('detailLabel').textContent = button.dataset.label || '-';
-        document.getElementById('detailStatus').textContent = button.dataset.status || '-';
-        document.getElementById('detailCreated').textContent = button.dataset.created || '-';
-        document.getElementById('detailPeriod').textContent = button.dataset.detail || '-';
-        document.getElementById('detailReason').textContent = button.dataset.reason || '-';
-        document.getElementById('detailAttachment').textContent = button.dataset.attachment || '-';
-        document.getElementById('detailTimelineSubmitter').textContent = 'Diajukan oleh ' + name;
-        document.getElementById('detailTimelineCreated').textContent = button.dataset.created || '-';
-        document.getElementById('detailApproveForm').action = button.dataset.approve || '#';
-        document.getElementById('detailRejectForm').action = button.dataset.reject || '#';
+<script>
+function openModal(id) {
+    const el = document.getElementById(id);
+    if(el) {
+        el.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
     }
+}
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if(el) {
+        el.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+}
 </script>
 @endsection
 
