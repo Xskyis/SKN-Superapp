@@ -50,8 +50,8 @@
 
         <!-- Content -->
         <div class="relative z-10 flex flex-col items-start justify-center h-full max-w-lg px-8 lg:px-16 animate-fade-in-up w-full">
-            <img src="{{ asset('assets/logo_skn.webp') }}" alt="SKN Superapp Logo" class="h-12 w-auto mb-8 drop-shadow-xl object-contain object-left -translate-x-5">
-            <h1 class="text-5xl font-bold text-white mb-6 leading-[1.15] tracking-tight">Sistem<br>Manajemen<br>Terpadu</h1>
+            <img src="{{ asset('assets/logo_skn.webp') }}" alt="SKN Superapp Logo" class="h-52 w-auto drop-shadow-xl object-contain object-left -translate-x-24 translate-y-14">
+            <h1 class="text-5xl font-bold text-white mb-6 leading-[1.15] tracking-tight">SKN Super APP<br>Portal HRIS<br></h1>
             <p class="text-xl text-surface/80 leading-relaxed mb-10">Tingkatkan efisiensi kerja dan kelola sumber daya perusahaan dengan lebih cerdas menggunakan SKN Superapp.</p>
             
             <div class="flex items-center gap-5 text-white/80 text-sm font-medium w-full">
@@ -116,7 +116,6 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Password</label>
-                        <a href="#" class="text-xs font-bold text-brand-600 hover:text-brand-700 transition-colors">Lupa Password?</a>
                     </div>
                     <div class="relative group">
                         <div class="absolute left-4 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-brand-600 transition-colors pointer-events-none">

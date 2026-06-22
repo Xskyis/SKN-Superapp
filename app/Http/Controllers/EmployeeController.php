@@ -121,6 +121,14 @@ class EmployeeController extends Controller
             'department_id', 'job_class_id', 'work_location_id', 'nik', 'name', 'email', 'phone', 'employment_type', 'status',
         ])->toArray());
 
+        if ($employee->user_id) {
+            $userData = ['name' => $data['name']];
+            if (!empty($data['email'])) {
+                $userData['email'] = $data['email'];
+            }
+            $employee->user->update($userData);
+        }
+
         if (! empty($data['face_photo'])) {
             $path = $storage->putUploadedFile($data['face_photo'], 'employees/reference-faces/'.$employee->nik);
             $enroll = $face->enroll($data['face_photo']);
@@ -169,13 +177,16 @@ class EmployeeController extends Controller
 
     private function rules(?int $employeeId = null): array
     {
+        $userId = $employeeId ? Employee::find($employeeId)?->user_id : null;
+        $userEmailRule = $userId ? 'unique:users,email,'.$userId : 'unique:users,email';
+
         return [
             'department_id' => ['required', 'exists:departments,id'],
             'job_class_id' => ['required', 'exists:job_classes,id'],
             'work_location_id' => ['required', 'exists:work_locations,id'],
             'nik' => ['required', 'string', 'max:32', 'unique:employees,nik'.($employeeId ? ','.$employeeId : '')],
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'unique:employees,email'.($employeeId ? ','.$employeeId : '')],
+            'email' => ['nullable', 'email', 'unique:employees,email'.($employeeId ? ','.$employeeId : ''), $userEmailRule],
             'phone' => ['nullable', 'string', 'max:32'],
             'employment_type' => ['nullable', 'in:production_shift,office'],
             'status' => ['nullable', 'in:active,inactive,suspended'],
