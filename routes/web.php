@@ -133,3 +133,8 @@ Route::get('/hrd/pengumuman', function () {
 Route::get('/hrd/pengaturan', function () {
     return view('hrd.pengaturan'); 
 });
+
+// Employee Routes
+Route::get('/employee/dashboard', function () {
+    return view('employee.dashboard'); 
+});
