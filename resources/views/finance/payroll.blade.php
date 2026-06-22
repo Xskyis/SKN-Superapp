@@ -104,7 +104,12 @@
                                 @endif
                             </td>
                             <td class="py-4 px-6 text-right">
-                                <a href="{{ route('finance.salary-components.detail', ['employee' => $employee, 'period' => $period]) }}" class="inline-flex px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-black hover:bg-brand-700">Detail</a>
+                                <div class="flex justify-end items-center gap-2">
+                                    <a href="{{ route('finance.salary-components.detail', ['employee' => $employee, 'period' => $period]) }}" class="inline-flex px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-black hover:bg-brand-700">Detail</a>
+                                    @if ($employeePayroll && $employeePayroll->status === 'final')
+                                        <a href="{{ route('payroll.download-pdf', $employeePayroll) }}" class="inline-flex px-3 py-2 rounded-lg bg-surface border border-hairline text-brand-600 text-xs font-black hover:bg-brand-50 hover:border-brand-200 transition">Slip PDF</a>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -164,6 +169,7 @@
                                         <button class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-black hover:bg-brand-700" data-finalize-url="{{ route('api.finance.payrolls.finalize', $payroll) }}">Finalisasi</button>
                                     @else
                                         <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-black">Terkunci</span>
+                                        <a href="{{ route('payroll.download-pdf', $payroll) }}" class="px-3 py-1.5 rounded-lg bg-surface border border-hairline text-brand-600 text-xs font-black hover:bg-brand-50 hover:border-brand-200 transition">Slip PDF</a>
                                     @endif
                                 </div>
                             </td>

@@ -84,10 +84,10 @@
                 <button onclick="toggleSidebar()" class="p-2 -ml-2 text-muted hover:text-ink lg:hidden rounded-lg hover:bg-canvas transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                 </button>
-                <div class="hidden md:block w-96 relative">
+                <form method="GET" action="{{ url()->current() }}" class="hidden md:block w-96 relative">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="text" placeholder="Cari data, pegawai..." class="w-full bg-canvas border-none rounded-xl py-2.5 pl-10 pr-4 text-sm focus:ring-2 focus:ring-brand-500 outline-none transition-shadow text-ink placeholder-muted">
-                </div>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari data, pegawai..." class="w-full bg-canvas border-none rounded-xl py-2.5 pl-10 pr-4 text-sm focus:ring-2 focus:ring-brand-500 outline-none transition-shadow text-ink placeholder-muted">
+                </form>
             </div>
 
             <div class="flex items-center gap-4 md:gap-6 shrink-0">

@@ -188,6 +188,11 @@
         <div class="mt-4 rounded-2xl bg-canvas p-3">
             <p class="text-[11px] font-bold text-muted leading-relaxed">Gaji pokok + tunjangan + lembur approved HRD - potongan absensi/pajak = THP. Slip hanya tampil setelah diproses Keuangan.</p>
         </div>
+        @if ($payroll && $payroll->status === 'final')
+            <div class="mt-3">
+                <a href="{{ route('payroll.download-pdf', $payroll) }}" class="block w-full text-center bg-brand-600 hover:bg-brand-700 text-white rounded-xl py-3 text-sm font-bold shadow-sm transition active:scale-95">Unduh Slip Gaji (PDF)</a>
+            </div>
+        @endif
     </section>
 
     <section class="bg-surface rounded-3xl p-5 border border-hairline shadow-sm">

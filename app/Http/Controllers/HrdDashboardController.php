@@ -15,6 +15,7 @@ class HrdDashboardController extends Controller
     public function index(Request $request)
     {
         [$startDate, $endDate] = $this->periodFromRequest($request);
+        $search = $request->input('search');
         [
             'stats' => $stats,
             'pendingLeaveRequests' => $pendingLeaveRequests,
@@ -23,7 +24,7 @@ class HrdDashboardController extends Controller
             'latestAnomalies' => $latestAnomalies,
             'approvedOvertimes' => $approvedOvertimes,
             'activeFieldAssignments' => $activeFieldAssignments,
-        ] = $this->dashboardData($startDate, $endDate);
+        ] = $this->dashboardData($startDate, $endDate, $search);
 
         if ($request->expectsJson()) {
             return response()->json(compact(
@@ -51,6 +52,7 @@ class HrdDashboardController extends Controller
     public function exportCsv(Request $request)
     {
         [$startDate, $endDate] = $this->periodFromRequest($request);
+        $search = $request->input('search');
         [
             'stats' => $stats,
             'pendingLeaveRequests' => $pendingLeaveRequests,
@@ -59,7 +61,7 @@ class HrdDashboardController extends Controller
             'latestAnomalies' => $latestAnomalies,
             'approvedOvertimes' => $approvedOvertimes,
             'activeFieldAssignments' => $activeFieldAssignments,
-        ] = $this->dashboardData($startDate, $endDate);
+        ] = $this->dashboardData($startDate, $endDate, $search);
 
         $rows = [
             ['Kategori', 'Nama', 'Nilai', 'Periode'],
@@ -102,16 +104,16 @@ class HrdDashboardController extends Controller
         ]);
     }
 
-    private function dashboardData(string $startDate, string $endDate): array
+    private function dashboardData(string $startDate, string $endDate, ?string $search = null): array
     {
         $attendanceQuery = Attendance::whereBetween('attendance_date', [$startDate, $endDate]);
         $leavePeriodQuery = LeaveRequest::where(function ($query) use ($startDate, $endDate) {
             $query->whereBetween('start_date', [$startDate, $endDate])
-                ->orWhereBetween('end_date', [$startDate, $endDate])
-                ->orWhere(function ($query) use ($startDate, $endDate) {
-                    $query->where('start_date', '<=', $startDate)
-                        ->where('end_date', '>=', $endDate);
-                });
+                 ->orWhereBetween('end_date', [$startDate, $endDate])
+                 ->orWhere(function ($query) use ($startDate, $endDate) {
+                     $query->where('start_date', '<=', $startDate)
+                         ->where('end_date', '>=', $endDate);
+                 });
         });
         $overtimePeriodQuery = OvertimeRequest::whereBetween('overtime_date', [$startDate, $endDate]);
 
@@ -161,46 +163,64 @@ class HrdDashboardController extends Controller
             ['label' => 'Ditolak', 'value' => $stats['rejected_face'] + $stats['rejected_location'], 'class' => 'bg-red-500'],
         ];
 
-        $pendingLeaveRequests = LeaveRequest::with('employee.department')
-            ->where('status', 'pending')
-            ->latest()
-            ->limit(5)
-            ->get();
+        $pendingLeaveQuery = LeaveRequest::with('employee.department')->where('status', 'pending');
+        if ($search) {
+            $pendingLeaveQuery->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        }
+        $pendingLeaveRequests = $pendingLeaveQuery->latest()->limit(5)->get();
 
-        $pendingOvertimeRequests = OvertimeRequest::with('employee.department')
-            ->where('status', 'pending')
-            ->latest()
-            ->limit(5)
-            ->get();
+        $pendingOvertimeQuery = OvertimeRequest::with('employee.department')->where('status', 'pending');
+        if ($search) {
+            $pendingOvertimeQuery->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        }
+        $pendingOvertimeRequests = $pendingOvertimeQuery->latest()->limit(5)->get();
 
-        $latestAnomalies = Attendance::with(['employee.department', 'workLocation'])
-            ->whereBetween('attendance_date', [$startDate, $endDate])
+        $anomaliesQuery = Attendance::with(['employee.department', 'workLocation'])
             ->where(function ($query) {
                 $query->whereRaw('is_anomaly is true')
                     ->orWhereIn('status', ['rejected_face', 'rejected_location', 'outside_radius']);
-            })
-            ->latest('attendance_date')
-            ->latest('id')
-            ->limit(5)
-            ->get();
+            });
+        if ($search) {
+            $anomaliesQuery->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        } else {
+            $anomaliesQuery->whereBetween('attendance_date', [$startDate, $endDate]);
+        }
+        $latestAnomalies = $anomaliesQuery->latest('attendance_date')->latest('id')->limit(5)->get();
 
-        $approvedOvertimes = OvertimeRequest::with('employee.department')
-            ->whereBetween('overtime_date', [$startDate, $endDate])
-            ->where('status', 'approved')
-            ->latest('overtime_date')
-            ->limit(5)
-            ->get();
+        $approvedOvertimeQuery = OvertimeRequest::with('employee.department')
+            ->where('status', 'approved');
+        if ($search) {
+            $approvedOvertimeQuery->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        } else {
+            $approvedOvertimeQuery->whereBetween('overtime_date', [$startDate, $endDate]);
+        }
+        $approvedOvertimes = $approvedOvertimeQuery->latest('overtime_date')->limit(5)->get();
 
-        $activeFieldAssignments = Assignment::with(['employee.department', 'department'])
+        $assignmentQuery = Assignment::with(['employee.department', 'department'])
             ->where('type', 'field_duty')
-            ->where('status', 'published')
-            ->where('start_date', '<=', $endDate)
-            ->where(function ($query) use ($startDate) {
-                $query->whereNull('end_date')->orWhere('end_date', '>=', $startDate);
-            })
-            ->latest('start_date')
-            ->limit(5)
-            ->get();
+            ->where('status', 'published');
+        if ($search) {
+            $assignmentQuery->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%' . $search . '%')
+                  ->orWhereHas('employee', function ($q2) use ($search) {
+                      $q2->where('name', 'ilike', '%' . $search . '%');
+                  });
+            });
+        } else {
+            $assignmentQuery->where('start_date', '<=', $endDate)
+                ->where(function ($query) use ($startDate) {
+                    $query->whereNull('end_date')->orWhere('end_date', '>=', $startDate);
+                });
+        }
+        $activeFieldAssignments = $assignmentQuery->latest('start_date')->limit(5)->get();
 
         return compact(
             'stats',

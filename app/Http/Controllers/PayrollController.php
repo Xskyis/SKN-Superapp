@@ -54,4 +54,25 @@ class PayrollController extends Controller
 
         return response()->json(['message' => 'Payroll difinalisasi.', 'payroll' => $payroll]);
     }
+
+    public function downloadSlipPdf(Payroll $payroll)
+    {
+        $user = auth()->user();
+        if ($user->hasRole('pegawai')) {
+            $payroll->load('employee');
+            if ($payroll->employee?->user_id !== $user->id) {
+                abort(403, 'Anda tidak memiliki akses ke slip gaji ini.');
+            }
+        }
+
+        if ($payroll->status !== 'final') {
+            abort(400, 'Slip gaji belum difinalisasi.');
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.slip_gaji', [
+            'payroll' => $payroll->load(['employee.department', 'employee.jobClass', 'overtimes', 'deductions']),
+        ]);
+
+        return $pdf->download('slip-gaji-' . $payroll->period . '-' . ($payroll->employee?->nik ?? $payroll->id) . '.pdf');
+    }
 }

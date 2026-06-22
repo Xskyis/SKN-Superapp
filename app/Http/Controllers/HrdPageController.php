@@ -69,12 +69,12 @@ class HrdPageController extends Controller
         $departmentId = $request->input('department_id');
 
         $leaveQuery = LeaveRequest::with(['employee.department', 'histories'])
-            ->when($search, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%")))
+            ->when($search, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('name', 'ilike', "%{$search}%")->orWhere('nik', 'like', "%{$search}%")))
             ->when($departmentId, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('department_id', $departmentId)))
             ->latest();
 
         $overtimeQuery = OvertimeRequest::with(['employee.department', 'histories'])
-            ->when($search, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('name', 'like', "%{$search}%")->orWhere('nik', 'like', "%{$search}%")))
+            ->when($search, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('name', 'ilike', "%{$search}%")->orWhere('nik', 'like', "%{$search}%")))
             ->when($departmentId, fn ($q) => $q->whereHas('employee', fn ($q2) => $q2->where('department_id', $departmentId)))
             ->latest();
 
