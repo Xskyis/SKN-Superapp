@@ -88,9 +88,9 @@
         <div class="flex items-start justify-between gap-3 mb-4">
             <div>
                 <h2 class="text-base font-bold text-ink">Absen Masuk Dengan Wajah</h2>
-                <p class="text-xs text-muted mt-1 leading-relaxed">Ambil foto wajah live. Sistem akan mencocokkan dengan foto referensi HRD dan validasi lokasi kerja.</p>
+                <p class="text-xs text-muted mt-1 leading-relaxed">Ambil foto wajah live. Sistem akan mencocokkan dengan foto referensi HRD. GPS sementara dinonaktifkan untuk test.</p>
             </div>
-            <span class="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-[10px] font-bold text-brand-600">AI + GPS</span>
+            <span class="shrink-0 rounded-full bg-brand-50 px-3 py-1 text-[10px] font-bold text-brand-600">Face AI</span>
         </div>
 
         @if (! $employee->face_embedding)
@@ -290,21 +290,6 @@
         }
     });
 
-    function currentPosition() {
-        return new Promise((resolve, reject) => {
-            if (!navigator.geolocation) {
-                reject(new Error('Browser tidak mendukung GPS.'));
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0,
-            });
-        });
-    }
-
     submitBtn?.addEventListener('click', async () => {
         if (!capturedBlob) {
             showMessage('error', 'Ambil atau upload foto wajah dulu.');
@@ -315,11 +300,8 @@
         submitBtn.textContent = 'Memproses absensi...';
 
         try {
-            const position = await currentPosition();
             const formData = new FormData();
             formData.append('attendance_date', new Date().toISOString().slice(0, 10));
-            formData.append('latitude', position.coords.latitude);
-            formData.append('longitude', position.coords.longitude);
             formData.append('photo', capturedBlob, 'selfie-absen.jpg');
 
             const response = await fetch('{{ route('api.attendance.check-in') }}', {

@@ -9,6 +9,7 @@ use App\Services\FaceRecognitionService;
 use App\Services\GeofencingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class AttendanceController extends Controller
@@ -33,20 +34,16 @@ class AttendanceController extends Controller
         abort_if(! $employee, 404, 'Profil pegawai tidak ditemukan.');
 
         $assignment = ! empty($data['assignment_id']) ? Assignment::find($data['assignment_id']) : null;
-        $locationCheck = $assignment
-            ? $geofencing->validateAssignment($assignment, (float) $data['latitude'], (float) $data['longitude'])
-            : $geofencing->validateWorkLocation($employee->workLocation, (float) $data['latitude'], (float) $data['longitude']);
-
         $faceResult = $this->verifyFace($employee, $data['photo'], $face);
         $now = now();
         $date = Carbon::parse($data['attendance_date'] ?? $now->toDateString());
-        $lateMinutes = max(0, $now->format('H:i') > '08:15' ? $now->diffInMinutes($date->copy()->setTime(8, 15), false) * -1 : 0);
-        $isLocationValid = (bool) $locationCheck['is_valid'];
+        $lateMinutes = (int) round(max(0, $now->format('H:i') > '08:15' ? $now->diffInMinutes($date->copy()->setTime(8, 15), false) * -1 : 0));
+        $isLocationValid = true;
         $isFaceVerified = (bool) $faceResult['verified'];
+        $distanceMeters = null;
 
         $status = match (true) {
             ! $isFaceVerified => 'rejected_face',
-            ! $isLocationValid => 'rejected_location',
             $assignment !== null => 'field_duty',
             $lateMinutes > 0 => 'late',
             default => 'present',
@@ -58,18 +55,18 @@ class AttendanceController extends Controller
                 'work_location_id' => $employee->work_location_id,
                 'assignment_id' => $assignment?->id,
                 'check_in_at' => $now,
-                'check_in_latitude' => $data['latitude'],
-                'check_in_longitude' => $data['longitude'],
-                'distance_meters' => $locationCheck['distance_meters'],
+                'check_in_latitude' => $data['latitude'] ?? null,
+                'check_in_longitude' => $data['longitude'] ?? null,
+                'distance_meters' => $distanceMeters,
                 'face_similarity' => $faceResult['similarity'],
                 'status' => $status,
                 'late_minutes' => $lateMinutes,
-                'is_location_valid' => $isLocationValid,
-                'is_face_verified' => $isFaceVerified,
-                'is_anomaly' => in_array($status, ['rejected_face', 'rejected_location'], true),
-                'anomaly_reason' => $status === 'rejected_face' ? 'Wajah tidak cocok.' : ($status === 'rejected_location' ? 'Lokasi di luar radius.' : null),
+                'is_location_valid' => DB::raw('true'),
+                'is_face_verified' => $isFaceVerified ? DB::raw('true') : DB::raw('false'),
+                'is_anomaly' => $status === 'rejected_face' ? DB::raw('true') : DB::raw('false'),
+                'anomaly_reason' => $status === 'rejected_face' ? 'Wajah tidak cocok.' : null,
                 'face_error_message' => $isFaceVerified ? null : 'Similarity di bawah threshold.',
-                'location_error_message' => $isLocationValid ? null : 'GPS di luar geofence.',
+                'location_error_message' => null,
             ]
         );
 
@@ -130,8 +127,8 @@ class AttendanceController extends Controller
     {
         return [
             'attendance_date' => ['nullable', 'date'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'assignment_id' => ['nullable', 'exists:assignments,id'],
             'photo' => [$requirePhoto ? 'required' : 'nullable', 'image', 'max:5120'],
         ];
