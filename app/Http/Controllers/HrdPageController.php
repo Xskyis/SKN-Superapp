@@ -249,6 +249,23 @@ class HrdPageController extends Controller
 
         return view('hrd.pengaturan', compact('stats', 'departments', 'workLocations', 'users', 'attendanceSettings'));
     }
+    public function storeWorkLocation(Request $request)
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:32', 'unique:work_locations,code'],
+            'name' => ['required', 'string', 'max:255'],
+            'address' => ['nullable', 'string'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'radius_meters' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $data['is_active'] = 'true';
+
+        WorkLocation::create($data);
+
+        return back()->with('success', 'Lokasi kerja berhasil ditambahkan.');
+    }
 
     public function updateAttendanceSettings(Request $request)
     {
