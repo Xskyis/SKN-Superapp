@@ -121,11 +121,10 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     </div>
                     <p class="text-sm font-bold text-ink">Kamera belum aktif</p>
-                    <p class="text-xs text-muted mt-1">Gunakan kamera atau upload selfie wajah.</p>
+                    <p class="text-xs text-muted mt-1">Gunakan kamera untuk mengambil selfie wajah live.</p>
                 </div>
             </div>
 
-            <input id="faceFileInput" type="file" accept="image/*" capture="user" class="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 text-xs text-muted">
             <canvas id="captureCanvas" class="hidden"></canvas>
 
             <div class="grid grid-cols-2 gap-2">
@@ -188,7 +187,6 @@
     const canvas = document.getElementById('captureCanvas');
     const placeholder = document.getElementById('cameraPlaceholder');
     const photoPreview = document.getElementById('photoPreview');
-    const fileInput = document.getElementById('faceFileInput');
     const assignmentSelect = document.getElementById('assignmentSelect');
     const startCameraBtn = document.getElementById('startCameraBtn');
     const captureBtn = document.getElementById('captureBtn');
@@ -259,7 +257,6 @@
 
     function clearCapturedPhoto() {
         capturedBlob = null;
-        fileInput.value = '';
         photoPreview.removeAttribute('src');
         photoPreview.classList.add('hidden');
         video.classList.add('hidden');
@@ -276,7 +273,7 @@
             captureBtn.disabled = false;
             showMessage('success', 'Kamera aktif. Posisikan wajah lalu tekan Ambil Foto.');
         } catch (error) {
-            showMessage('error', 'Kamera tidak bisa dibuka. Gunakan upload selfie wajah.');
+            showMessage('error', 'Kamera tidak bisa dibuka. Pastikan izin kamera browser aktif.');
         }
     });
 
@@ -297,17 +294,9 @@
         }, 'image/jpeg', 0.92);
     });
 
-    fileInput?.addEventListener('change', () => {
-        const file = fileInput.files?.[0];
-        if (file) {
-            setPreviewFromBlob(file);
-            showMessage('success', 'Selfie wajah siap dikirim.');
-        }
-    });
-
     submitBtn?.addEventListener('click', async () => {
         if (!capturedBlob) {
-            showMessage('error', 'Ambil atau upload foto wajah dulu.');
+            showMessage('error', 'Ambil selfie wajah dari kamera dulu.');
             return;
         }
 
@@ -367,7 +356,7 @@
 
     checkOutBtn?.addEventListener('click', async () => {
         if (!capturedBlob) {
-            showMessage('error', 'Ambil atau upload selfie wajah dulu untuk absen pulang.');
+            showMessage('error', 'Ambil selfie wajah dari kamera dulu untuk absen pulang.');
             return;
         }
 
