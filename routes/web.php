@@ -93,6 +93,10 @@ Route::middleware(['auth', 'role:pegawai'])->prefix('pegawai')->name('pegawai.')
     Route::redirect('/attendance', '/pegawai/absen')->name('attendance');
 });
 
+Route::middleware('auth')->group(function () {
+    Route::get('/payroll/{payroll}/slip-pdf', [PayrollController::class, 'downloadSlipPdf'])->name('payroll.download-pdf');
+});
+
 Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('me');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

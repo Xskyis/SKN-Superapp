@@ -23,7 +23,7 @@ class EmployeeController extends Controller
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->input('search');
                 $query->where(fn ($inner) => $inner
-                    ->where('name', 'like', "%{$search}%")
+                    ->where('name', 'ilike', "%{$search}%")
                     ->orWhere('nik', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%"));
             })

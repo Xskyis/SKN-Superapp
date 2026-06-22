@@ -18,9 +18,19 @@ class FinancePageController extends Controller
     {
         $period = $this->period($request);
         $stats = $this->payrollStats($period);
-        $payrolls = Payroll::with(['employee.department', 'employee.jobClass'])
-            ->where('period', $period)
-            ->latest('id')
+        
+        $search = $request->input('search');
+        $query = Payroll::with(['employee.department', 'employee.jobClass']);
+
+        if ($search) {
+            $query->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        } else {
+            $query->where('period', $period);
+        }
+
+        $payrolls = $query->latest('id')
             ->limit(8)
             ->get();
 
@@ -43,9 +53,19 @@ class FinancePageController extends Controller
             ->latest('id')
             ->limit(10)
             ->get();
-        $payrolls = Payroll::with(['employee.department', 'employee.jobClass', 'overtimes', 'deductions'])
-            ->where('period', $period)
-            ->orderByRaw("case when status = 'draft' then 0 else 1 end")
+
+        $search = $request->input('search');
+        $query = Payroll::with(['employee.department', 'employee.jobClass', 'overtimes', 'deductions']);
+
+        if ($search) {
+            $query->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        } else {
+            $query->where('period', $period);
+        }
+
+        $payrolls = $query->orderByRaw("case when status = 'draft' then 0 else 1 end")
             ->latest('id')
             ->paginate(15)
             ->withQueryString();
@@ -56,9 +76,16 @@ class FinancePageController extends Controller
     public function salaryComponents(Request $request)
     {
         $period = $this->period($request);
-        $employees = Employee::with(['department', 'jobClass', 'payrolls' => fn ($query) => $query->where('period', $period)])
-            ->where('status', 'active')
-            ->latest('id')
+        $search = $request->input('search');
+
+        $query = Employee::with(['department', 'jobClass', 'payrolls' => fn ($query) => $query->where('period', $period)])
+            ->where('status', 'active');
+
+        if ($search) {
+            $query->where('name', 'ilike', '%' . $search . '%');
+        }
+
+        $employees = $query->latest('id')
             ->paginate(15)
             ->withQueryString();
 
@@ -107,10 +134,19 @@ class FinancePageController extends Controller
         $date = Carbon::createFromFormat('Y-m', $period);
         $startDate = $date->copy()->startOfMonth()->toDateString();
         $endDate = $date->copy()->endOfMonth()->toDateString();
+        $search = $request->input('search');
 
-        $attendances = Attendance::with(['employee.department'])
-            ->whereBetween('attendance_date', [$startDate, $endDate])
-            ->get();
+        $query = Attendance::with(['employee.department']);
+
+        if ($search) {
+            $query->whereHas('employee', function ($q) use ($search) {
+                $q->where('name', 'ilike', '%' . $search . '%');
+            });
+        } else {
+            $query->whereBetween('attendance_date', [$startDate, $endDate]);
+        }
+
+        $attendances = $query->get();
 
         $rows = $attendances
             ->groupBy('employee_id')

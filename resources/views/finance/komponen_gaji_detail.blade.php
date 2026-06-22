@@ -209,6 +209,9 @@
                     <div class="mt-6 rounded-xl bg-white/10 border border-white/15 p-4 text-sm text-white/80">
                         Slip {{ $payroll->status === 'final' ? 'sudah final dan terkunci' : 'masih draft, finalisasi dari halaman payroll' }}.
                     </div>
+                    @if ($payroll->status === 'final')
+                        <a href="{{ route('payroll.download-pdf', $payroll) }}" class="mt-4 block text-center bg-white text-ink hover:bg-white/90 rounded-xl py-3 font-black transition active:scale-95 shadow-md">Unduh Slip PDF</a>
+                    @endif
                     <a href="{{ route('api.finance.exports.payroll', ['period' => $period]) }}" class="mt-4 block text-center bg-white/10 border border-white/20 hover:bg-white/15 rounded-xl py-3 font-black">Export Rekap CSV</a>
                 </section>
 

@@ -41,18 +41,7 @@
             @endforeach
         </nav>
 
-        <div class="p-5 border-t border-hairline">
-            <form method="POST" action="{{ route('api.finance.payrolls.generate') }}" data-generate-payroll>
-                @csrf
-                <input type="hidden" name="period" value="{{ $period ?? request('period', now()->format('Y-m')) }}">
-                <button class="w-full bg-ink text-white py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-extrabold hover:bg-ink/90 transition-colors shadow-sm" type="submit">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
-                    Generate Payroll
-                </button>
-            </form>
-        </div>
+
     </aside>
 
     <main class="min-h-screen flex-1 lg:h-screen lg:overflow-hidden lg:flex lg:flex-col">
@@ -61,10 +50,13 @@
                 <button onclick="toggleSidebar()" class="p-2 -ml-2 text-muted hover:text-ink lg:hidden rounded-lg hover:bg-canvas transition-colors" type="button">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <div class="hidden sm:block w-full max-w-md relative">
+                <form method="GET" action="{{ url()->current() }}" class="hidden sm:block w-full max-w-md relative">
                     <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="search" placeholder="Cari data finansial..." class="w-full bg-canvas border border-transparent rounded-2xl py-3 pl-12 pr-4 text-sm focus:ring-2 focus:ring-brand-600 focus:bg-surface outline-none transition text-ink placeholder-muted">
-                </div>
+                    <input type="search" name="search" value="{{ request('search') }}" placeholder="Cari data finansial..." class="w-full bg-canvas border border-transparent rounded-2xl py-3 pl-12 pr-4 text-sm focus:ring-2 focus:ring-brand-600 focus:bg-surface outline-none transition text-ink placeholder-muted">
+                    @if(request('period'))
+                        <input type="hidden" name="period" value="{{ request('period') }}">
+                    @endif
+                </form>
             </div>
 
             <div class="flex items-center gap-4">
