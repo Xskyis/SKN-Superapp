@@ -117,3 +117,19 @@ Route::get('/hrd/absensi', function () {
 Route::get('/hrd/kelas-jabatan', function () {
     return view('hrd.kelas_jabatan'); 
 });
+
+Route::get('/hrd/verifikasi-pengajuan', function () {
+    return view('hrd.verifikasi_pengajuan'); 
+});
+
+Route::get('/hrd/penugasan', function () {
+    return view('hrd.penugasan'); 
+});
+
+Route::get('/hrd/pengumuman', function () {
+    return view('hrd.pengumuman'); 
+});
+
+Route::get('/hrd/pengaturan', function () {
+    return view('hrd.pengaturan'); 
+});
