@@ -31,7 +31,7 @@
             </a>
             <a href="#wajah" class="flex items-center gap-3 px-4 py-3 rounded-xl text-muted hover:text-ink hover:bg-surface md:hover:bg-brand-50/50 transition-colors font-medium whitespace-nowrap md:whitespace-normal">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg>
-                Verifikasi Wajah
+                Status Face AI
             </a>
             <a href="#finance" class="flex items-center gap-3 px-4 py-3 rounded-xl text-muted/60 font-medium whitespace-nowrap md:whitespace-normal cursor-not-allowed">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
@@ -196,12 +196,12 @@
                 </div>
             </section>
 
-            <!-- Verifikasi Wajah Section -->
+            <!-- Status Face AI Section -->
             <section id="wajah" class="bg-surface border border-hairline rounded-3xl p-6 md:p-8 shadow-sm">
                 <div class="flex flex-col sm:flex-row justify-between items-start mb-6 gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-ink mb-1">Verifikasi Wajah (Face AI)</h2>
-                        <p class="text-[13px] text-muted">Konfigurasi akurasi biometric recognition.</p>
+                        <h2 class="text-xl font-bold text-ink mb-1">Status Face AI</h2>
+                        <p class="text-[13px] text-muted">Threshold kecocokan wajah dikunci dari konfigurasi backend.</p>
                     </div>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold uppercase tracking-widest shrink-0 border border-emerald-100">
                         <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
@@ -209,36 +209,13 @@
                     </span>
                 </div>
 
-                <div class="mb-8">
-                    <div class="flex justify-between items-end mb-4">
-                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Threshold Kecocokan</label>
-                        <span class="text-brand-600 font-bold text-lg num">0.40</span>
-                    </div>
-                    
-                    <div class="relative w-full h-2 bg-canvas rounded-full mb-3 border border-hairline">
-                        <div class="absolute top-0 left-0 h-full bg-brand-200 rounded-full" style="width: 40%;"></div>
-                        <div class="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-brand-600 rounded-full shadow-sm cursor-pointer border-2 border-white" style="left: 40%; transform: translate(-50%, -50%);"></div>
-                    </div>
-                    
-                    <div class="flex justify-between text-xs text-muted font-medium num">
-                        <span>Lebih Longgar (0.35)</span>
-                        <span>Lebih Ketat (0.50)</span>
-                    </div>
-                </div>
-
-                <div class="bg-brand-50/50 border border-brand-100 rounded-xl p-4 flex gap-3 mb-6">
+                <div class="bg-brand-50/50 border border-brand-100 rounded-xl p-4 flex gap-3">
                     <div class="text-brand-600 shrink-0 mt-0.5">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y2="16"/></svg>
                     </div>
-                    <div class="text-xs text-brand-700 leading-relaxed font-medium italic">
-                        "Nilai lebih rendah meningkatkan akurasi tapi lebih ketat dalam memverifikasi identitas pengguna."
+                    <div class="text-xs text-brand-700 leading-relaxed font-medium">
+                        Ambang kecocokan wajah saat ini mengikuti <span class="font-bold">FACE_MATCH_THRESHOLD / AI_FACE_THRESHOLD</span> di file environment. Untuk MVP ini nilainya paten <span class="font-bold num">70%</span>, bukan diubah dari halaman HRD.
                     </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <button class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-brand-700 transition-colors shadow-sm w-full sm:w-auto">
-                        Simpan
-                    </button>
                 </div>
             </section>
 
