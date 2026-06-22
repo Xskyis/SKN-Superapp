@@ -64,7 +64,7 @@ class AuthController extends Controller
         return match (true) {
             $user->hasRole('hrd') => '/hrd/dashboard',
             $user->hasRole('keuangan') => '/finance/dashboard',
-            default => '/pegawai/attendance',
+            default => '/pegawai/dashboard',
         };
     }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeFaceReferenceController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinanceDashboardController;
@@ -77,7 +78,8 @@ Route::middleware(['auth', 'role:keuangan'])->prefix('finance')->name('finance.'
 });
 
 Route::middleware(['auth', 'role:pegawai'])->prefix('pegawai')->name('pegawai.')->group(function () {
-    Route::get('/attendance', fn () => response()->json(['message' => 'Endpoint pegawai aktif.']))->name('attendance');
+    Route::get('/dashboard', [EmployeeDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/attendance', [EmployeeDashboardController::class, 'index'])->name('attendance');
 });
 
 Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
@@ -137,34 +139,7 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
     });
 });
 
-Route::get('/hrd/absensi', function () {
-    return view('hrd.absensi'); 
-});
-
-Route::get('/hrd/kelas-jabatan', function () {
-    return view('hrd.kelas_jabatan'); 
-});
-
-Route::get('/hrd/verifikasi-pengajuan', function () {
-    return view('hrd.verifikasi_pengajuan'); 
-});
-
-Route::get('/hrd/penugasan', function () {
-    return view('hrd.penugasan'); 
-});
-
-Route::get('/hrd/pengumuman', function () {
-    return view('hrd.pengumuman'); 
-});
-
-Route::get('/hrd/pengaturan', function () {
-    return view('hrd.pengaturan'); 
-});
-
-// Employee Routes
-Route::get('/employee/dashboard', function () {
-    return view('employee.dashboard'); 
-});
+Route::redirect('/employee/dashboard', '/pegawai/dashboard');
 
 // Finance Routes
 Route::get('/finance/dashboard', function () {

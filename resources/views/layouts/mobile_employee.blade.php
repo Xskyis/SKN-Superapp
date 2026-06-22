@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="SKN Superapp - Portal Pegawai">
     <title>@yield('title', 'Portal Pegawai - SKN Superapp')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -205,7 +206,7 @@
                 <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger rounded-full border-2 border-surface"></span>
             </button>
             <!-- Avatar -->
-            <img src="https://i.pravatar.cc/150?u=budi_emp" alt="Budi" class="w-9 h-9 rounded-full border-2 border-brand-100 object-cover">
+            <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()?->name ?? 'Pegawai') }}&background=1E50F0&color=fff&rounded=true" alt="{{ auth()->user()?->name ?? 'Pegawai' }}" class="w-9 h-9 rounded-full border-2 border-brand-100 object-cover">
         </div>
     </header>
 
@@ -218,8 +219,8 @@
     <div class="dynamic-island-nav">
         <div class="nav-pill">
             <!-- Beranda -->
-            <a href="/employee/dashboard" class="nav-item {{ request()->is('employee/dashboard') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="{{ request()->is('employee/dashboard') ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="{{ route('pegawai.dashboard') }}" class="nav-item {{ request()->is('pegawai/dashboard') || request()->is('pegawai/attendance') ? 'active' : '' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="{{ request()->is('pegawai/dashboard') || request()->is('pegawai/attendance') ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
                 </svg>
                 <span class="nav-item-label">Beranda</span>
@@ -229,7 +230,7 @@
             <div class="flex-1"></div>
 
             <!-- Center Absen Button -->
-            <a href="/employee/absen" class="absen-btn-wrapper">
+            <a href="#absen-wajah" class="absen-btn-wrapper">
                 <div class="absen-btn">
                     <div class="absen-btn-glow"></div>
                     <div class="absen-ring"></div>
