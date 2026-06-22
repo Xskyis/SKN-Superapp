@@ -24,7 +24,7 @@ class FaceRecognitionService
             ->attach('image', $this->imageContents($image), $this->imageName($image))
             ->post($this->url('/verify'), [
                 'reference_embedding' => json_encode($referenceEmbedding),
-                'threshold' => (float) config('services.face.threshold', 70),
+                'threshold' => $this->aiThreshold(),
             ]);
 
         if (! $response->successful()) {
@@ -64,6 +64,13 @@ class FaceRecognitionService
         $apiKey = config('services.face.key');
 
         return $apiKey ? $client->withHeaders(['x-api-key' => $apiKey]) : $client;
+    }
+
+    private function aiThreshold(): float
+    {
+        $threshold = (float) config('services.face.threshold', 70);
+
+        return $threshold > 1 ? $threshold / 100 : $threshold;
     }
 
     private function url(string $path): string

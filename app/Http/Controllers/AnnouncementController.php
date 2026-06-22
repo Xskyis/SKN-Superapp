@@ -17,6 +17,7 @@ class AnnouncementController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules());
+        $this->normalizeBoolean($data, 'is_active');
         $data['created_by'] = $request->user()->id;
 
         return response()->json(['announcement' => Announcement::create($data)], 201);
@@ -24,14 +25,17 @@ class AnnouncementController extends Controller
 
     public function update(Request $request, Announcement $announcement)
     {
-        $announcement->update($request->validate($this->rules()));
+        $data = $request->validate($this->rules());
+        $this->normalizeBoolean($data, 'is_active');
+
+        $announcement->update($data);
 
         return response()->json(['announcement' => $announcement]);
     }
 
     public function destroy(Announcement $announcement)
     {
-        $announcement->update(['is_active' => false]);
+        $announcement->update(['is_active' => 'false']);
 
         return response()->json(['message' => 'Pengumuman dinonaktifkan.']);
     }
@@ -46,5 +50,12 @@ class AnnouncementController extends Controller
             'expires_at' => ['nullable', 'date', 'after_or_equal:published_at'],
             'is_active' => ['nullable', 'boolean'],
         ];
+    }
+
+    private function normalizeBoolean(array &$data, string $key): void
+    {
+        if (array_key_exists($key, $data)) {
+            $data[$key] = filter_var($data[$key], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
     }
 }

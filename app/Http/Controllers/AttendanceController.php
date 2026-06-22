@@ -110,12 +110,20 @@ class AttendanceController extends Controller
         try {
             $result = $face->verify($photo, $employee->face_embedding);
             $similarity = (float) ($result['similarity'] ?? $result['score'] ?? $result['face_similarity'] ?? 0);
-            $verified = (bool) ($result['verified'] ?? $result['match'] ?? ($similarity >= (float) config('services.face.threshold', 70)));
+            $threshold = $this->faceThresholdPercent();
+            $verified = $similarity >= $threshold;
 
             return ['verified' => $verified, 'similarity' => $similarity];
         } catch (Throwable) {
             return ['verified' => false, 'similarity' => 0];
         }
+    }
+
+    private function faceThresholdPercent(): float
+    {
+        $threshold = (float) config('services.face.threshold', 70);
+
+        return $threshold <= 1 ? $threshold * 100 : $threshold;
     }
 
     private function rules(bool $requirePhoto): array

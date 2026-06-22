@@ -20,6 +20,7 @@ class DepartmentController extends Controller
             'description' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
         ]);
+        $this->normalizeBoolean($data, 'is_active');
 
         return response()->json(['department' => Department::create($data)], 201);
     }
@@ -32,6 +33,7 @@ class DepartmentController extends Controller
             'description' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
         ]);
+        $this->normalizeBoolean($data, 'is_active');
 
         $department->update($data);
 
@@ -40,8 +42,15 @@ class DepartmentController extends Controller
 
     public function destroy(Department $department)
     {
-        $department->update(['is_active' => false]);
+        $department->update(['is_active' => 'false']);
 
         return response()->json(['message' => 'Departemen dinonaktifkan.']);
+    }
+
+    private function normalizeBoolean(array &$data, string $key): void
+    {
+        if (array_key_exists($key, $data)) {
+            $data[$key] = filter_var($data[$key], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
     }
 }

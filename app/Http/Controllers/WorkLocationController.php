@@ -15,6 +15,7 @@ class WorkLocationController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules());
+        $this->normalizeBoolean($data, 'is_active');
 
         return response()->json(['work_location' => WorkLocation::create($data)], 201);
     }
@@ -22,6 +23,7 @@ class WorkLocationController extends Controller
     public function update(Request $request, WorkLocation $workLocation)
     {
         $data = $request->validate($this->rules($workLocation->id));
+        $this->normalizeBoolean($data, 'is_active');
         $workLocation->update($data);
 
         return response()->json(['work_location' => $workLocation]);
@@ -29,7 +31,7 @@ class WorkLocationController extends Controller
 
     public function destroy(WorkLocation $workLocation)
     {
-        $workLocation->update(['is_active' => false]);
+        $workLocation->update(['is_active' => 'false']);
 
         return response()->json(['message' => 'Lokasi kerja dinonaktifkan.']);
     }
@@ -45,5 +47,12 @@ class WorkLocationController extends Controller
             'radius_meters' => ['required', 'integer', 'min:1'],
             'is_active' => ['nullable', 'boolean'],
         ];
+    }
+
+    private function normalizeBoolean(array &$data, string $key): void
+    {
+        if (array_key_exists($key, $data)) {
+            $data[$key] = filter_var($data[$key], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
     }
 }

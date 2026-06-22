@@ -11,7 +11,6 @@ class OvertimeRate extends Model
     protected $casts = [
         'effective_from' => 'date',
         'effective_until' => 'date',
-        'is_active' => 'boolean',
     ];
 
     public function jobClass()
