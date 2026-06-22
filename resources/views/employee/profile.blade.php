@@ -2,6 +2,19 @@
 
 @section('title', 'Profil Pegawai - SKN Superapp')
 
+@php
+    $requestStatusLabels = [
+        'pending' => 'Menunggu HRD',
+        'approved' => 'Disetujui',
+        'rejected' => 'Ditolak',
+    ];
+    $requestStatusClasses = [
+        'pending' => 'bg-amber-50 text-amber-700',
+        'approved' => 'bg-green-50 text-success',
+        'rejected' => 'bg-red-50 text-danger',
+    ];
+@endphp
+
 @section('content')
 <div class="hero-gradient px-5 pt-6 pb-8 text-white">
     <p class="text-white/60 text-xs font-semibold uppercase tracking-widest mb-1">Profil Pegawai</p>
@@ -59,24 +72,35 @@
     </section>
 
     <section class="bg-surface rounded-3xl p-5 border border-hairline shadow-sm">
-        <h2 class="text-base font-bold text-ink mb-4">Absensi & Face AI</h2>
-        <div class="space-y-3 text-sm">
-            <div class="flex justify-between gap-4">
-                <span class="text-muted">Lokasi Kerja</span>
-                <span class="font-bold text-ink text-right">{{ $employee->workLocation?->name ?? '-' }}</span>
-            </div>
-            <div class="flex justify-between gap-4">
-                <span class="text-muted">Face Reference</span>
-                @if ($employee->face_embedding)
-                    <span class="font-bold text-success text-right">Terdaftar</span>
-                @else
-                    <span class="font-bold text-warning text-right">Belum Ada</span>
-                @endif
-            </div>
-            <div class="flex justify-between gap-4">
-                <span class="text-muted">Threshold</span>
-                <span class="font-bold text-ink text-right num">70%</span>
-            </div>
+        <div class="mb-4 flex items-center justify-between gap-3">
+            <h2 class="text-base font-bold text-ink">Riwayat Pengajuan</h2>
+            <span class="rounded-full bg-canvas px-3 py-1 text-[10px] font-bold text-muted">{{ $requestHistory->count() }} terbaru</span>
+        </div>
+        <div class="space-y-3">
+            @forelse ($requestHistory as $request)
+                <div class="rounded-2xl border border-hairline bg-canvas p-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-sm font-black text-ink">{{ $request['label'] }}</div>
+                            <div class="mt-0.5 text-[11px] font-medium text-muted">{{ $request['period'] }}</div>
+                        </div>
+                        <span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black {{ $requestStatusClasses[$request['status']] ?? 'bg-canvas text-muted' }}">
+                            {{ $requestStatusLabels[$request['status']] ?? ucfirst($request['status']) }}
+                        </span>
+                    </div>
+                    @if ($request['reason'])
+                        <p class="mt-2 text-xs leading-relaxed text-muted">{{ $request['reason'] }}</p>
+                    @endif
+                    @if ($request['verification_note'])
+                        <p class="mt-2 rounded-xl bg-surface px-3 py-2 text-[11px] font-semibold text-ink">Catatan HRD: {{ $request['verification_note'] }}</p>
+                    @endif
+                    @if ($request['attachment_path'])
+                        <p class="mt-2 text-[10px] font-bold text-brand-600">Lampiran tersimpan</p>
+                    @endif
+                </div>
+            @empty
+                <p class="text-sm text-muted">Belum ada riwayat pengajuan.</p>
+            @endforelse
         </div>
     </section>
 

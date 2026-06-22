@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DeductionType;
+use App\Models\Employee;
 use App\Models\EmployeeDeduction;
 use App\Models\OvertimeRate;
 use App\Models\SalaryComponent;
@@ -32,6 +33,16 @@ class PayrollSetupController extends Controller
             'other_deduction' => ['nullable', 'integer', 'min:0'],
             'notes' => ['nullable', 'string'],
         ]);
+
+        $employee = Employee::with('jobClass')->findOrFail($data['employee_id']);
+        $minSalary = (int) ($employee->jobClass?->min_salary ?? 0);
+        $maxSalary = (int) ($employee->jobClass?->max_salary ?? PHP_INT_MAX);
+
+        if ($minSalary > 0 && ($data['base_salary'] < $minSalary || $data['base_salary'] > $maxSalary)) {
+            return response()->json([
+                'message' => 'Gaji pokok harus berada dalam rentang kelas jabatan: Rp'.number_format($minSalary, 0, ',', '.').' - Rp'.number_format($maxSalary, 0, ',', '.'),
+            ], 422);
+        }
 
         $component = SalaryComponent::updateOrCreate(
             ['employee_id' => $data['employee_id'], 'period' => $data['period']],

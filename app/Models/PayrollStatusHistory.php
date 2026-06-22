@@ -13,4 +13,9 @@ class PayrollStatusHistory extends Model
     protected $casts = [
         'created_at' => 'datetime',
     ];
+
+    public function changedBy()
+    {
+        return $this->belongsTo(User::class, 'changed_by');
+    }
 }

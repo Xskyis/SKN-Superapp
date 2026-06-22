@@ -12,6 +12,18 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="rounded-2xl border border-green-100 bg-green-50 px-4 py-3 text-sm font-semibold text-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-danger">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     <!-- Main Content Area -->
     <div class="flex flex-col md:flex-row gap-8 flex-1 min-h-0">
         
@@ -144,56 +156,52 @@
                     <p class="text-[13px] text-muted">Parameter operasional jam kerja dan toleransi.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-                    <div class="space-y-1.5">
-                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Ambang Keterlambatan (menit)</label>
-                        <div class="relative">
-                            <input type="number" value="15" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold num">
-                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted text-sm font-medium pointer-events-none">menit</span>
+                <form method="POST" action="{{ route('hrd.settings.attendance.update') }}">
+                    @csrf
+                    @method('PATCH')
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Ambang Keterlambatan (menit)</label>
+                            <div class="relative">
+                                <input type="number" name="late_tolerance_minutes" value="{{ old('late_tolerance_minutes', $attendanceSettings['late_tolerance_minutes']) }}" min="0" max="240" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold num">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted text-sm font-medium pointer-events-none">menit</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Jam Masuk</label>
+                            <div class="relative">
+                                <input type="time" name="attendance_start_time" value="{{ old('attendance_start_time', $attendanceSettings['attendance_start_time']) }}" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 pl-4 pr-10 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold num">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Jam Pulang</label>
+                            <div class="relative">
+                                <input type="time" name="attendance_end_time" value="{{ old('attendance_end_time', $attendanceSettings['attendance_end_time']) }}" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 pl-4 pr-10 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold num">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
                         </div>
                     </div>
-                    <div class="space-y-1.5">
-                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Jam Masuk</label>
-                        <div class="relative">
-                            <input type="text" value="08:00 AM" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 pl-4 pr-10 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold num">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        </div>
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Jam Pulang</label>
-                        <div class="relative">
-                            <input type="text" value="05:00 PM" class="w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 pl-4 pr-10 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink font-semibold num">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="bg-brand-50/50 border border-brand-100 rounded-2xl p-5 mb-6">
-                    <div class="flex items-center gap-2 mb-4 text-brand-700 font-bold">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
-                        Shift Kerja
+                    <div class="bg-brand-50/50 border border-brand-100 rounded-2xl p-5 mb-6">
+                        <div class="flex items-center gap-2 mb-4 text-brand-700 font-bold">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                            Shift Kerja
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="bg-surface px-4 py-2.5 rounded-xl border border-hairline shadow-sm flex items-center gap-3">
+                                <span class="font-bold text-ink text-sm">Shift Pagi</span>
+                                <span class="text-xs text-muted font-medium num">{{ $attendanceSettings['attendance_start_time'] }} - {{ $attendanceSettings['attendance_end_time'] }}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="bg-surface px-4 py-2.5 rounded-xl border border-hairline shadow-sm flex items-center gap-3">
-                            <span class="font-bold text-ink text-sm">Shift Pagi</span>
-                            <span class="text-xs text-muted font-medium num">08:00 - 17:00</span>
-                        </div>
-                        <div class="bg-surface px-4 py-2.5 rounded-xl border border-hairline shadow-sm flex items-center gap-3">
-                            <span class="font-bold text-ink text-sm">Shift Sore</span>
-                            <span class="text-xs text-muted font-medium num">14:00 - 22:00</span>
-                        </div>
-                        <button class="bg-surface border border-brand-200 text-brand-600 px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 hover:bg-brand-50 transition-colors shadow-sm border-dashed">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                            Atur Shift
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-brand-700 transition-colors shadow-sm w-full sm:w-auto">
+                            Simpan Aturan Kehadiran
                         </button>
                     </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <button class="bg-brand-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-brand-700 transition-colors shadow-sm w-full sm:w-auto">
-                        Simpan
-                    </button>
-                </div>
+                </form>
             </section>
 
             <!-- Status Face AI Section -->

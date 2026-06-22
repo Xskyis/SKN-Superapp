@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\AppSetting;
 use App\Models\Assignment;
 use App\Models\Attendance;
 use App\Models\Department;
@@ -177,7 +178,36 @@ class HrdPageController extends Controller
         $departments = Department::orderBy('name')->get();
         $workLocations = WorkLocation::orderBy('name')->get();
         $users = User::with('roles')->latest()->limit(10)->get();
+        $attendanceSettings = [
+            'attendance_start_time' => AppSetting::where('group', 'attendance')->where('key', 'attendance_start_time')->value('value') ?? '08:00',
+            'attendance_end_time' => AppSetting::where('group', 'attendance')->where('key', 'attendance_end_time')->value('value') ?? '17:00',
+            'late_tolerance_minutes' => AppSetting::where('group', 'attendance')->where('key', 'late_tolerance_minutes')->value('value') ?? '15',
+        ];
 
-        return view('hrd.pengaturan', compact('stats', 'departments', 'workLocations', 'users'));
+        return view('hrd.pengaturan', compact('stats', 'departments', 'workLocations', 'users', 'attendanceSettings'));
+    }
+
+    public function updateAttendanceSettings(Request $request)
+    {
+        $data = $request->validate([
+            'attendance_start_time' => ['required', 'date_format:H:i'],
+            'attendance_end_time' => ['required', 'date_format:H:i', 'after:attendance_start_time'],
+            'late_tolerance_minutes' => ['required', 'integer', 'min:0', 'max:240'],
+        ]);
+
+        $settings = [
+            'attendance_start_time' => [$data['attendance_start_time'], 'time', 'Jam mulai kerja normal'],
+            'attendance_end_time' => [$data['attendance_end_time'], 'time', 'Jam selesai kerja normal'],
+            'late_tolerance_minutes' => [(string) $data['late_tolerance_minutes'], 'integer', 'Toleransi keterlambatan'],
+        ];
+
+        foreach ($settings as $key => [$value, $type, $description]) {
+            AppSetting::updateOrCreate(
+                ['group' => 'attendance', 'key' => $key],
+                compact('value', 'type', 'description')
+            );
+        }
+
+        return back()->with('success', 'Aturan kehadiran berhasil disimpan.');
     }
 }

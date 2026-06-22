@@ -9,6 +9,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeDashboardController;
 use App\Http\Controllers\EmployeeFaceReferenceController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\FinancePageController;
 use App\Http\Controllers\FinanceDashboardController;
 use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\HrdAttendanceCorrectionController;
@@ -71,10 +72,18 @@ Route::middleware(['auth', 'role:hrd'])->prefix('hrd')->name('hrd.')->group(func
     Route::patch('/pengumuman/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
     Route::delete('/pengumuman/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
     Route::get('/pengaturan', [HrdPageController::class, 'settings'])->name('settings.page');
+    Route::patch('/pengaturan/kehadiran', [HrdPageController::class, 'updateAttendanceSettings'])->name('settings.attendance.update');
 });
 
 Route::middleware(['auth', 'role:keuangan'])->prefix('finance')->name('finance.')->group(function () {
-    Route::get('/dashboard', [FinanceDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [FinancePageController::class, 'dashboard'])->name('dashboard');
+    Route::get('/penggajian', [FinancePageController::class, 'payroll'])->name('payroll.page');
+    Route::redirect('/payroll', '/finance/penggajian');
+    Route::redirect('/komponen-gaji', '/finance/penggajian')->name('salary-components.page');
+    Route::get('/penggajian/pegawai/{employee}', [FinancePageController::class, 'salaryComponentDetail'])->name('salary-components.detail');
+    Route::get('/komponen-gaji/{employee}', fn (\App\Models\Employee $employee) => redirect()->route('finance.salary-components.detail', ['employee' => $employee, 'period' => request('period')]));
+    Route::get('/tarif-potongan', [FinancePageController::class, 'tariffDeductions'])->name('tariffs.page');
+    Route::get('/rekap-kehadiran', [FinancePageController::class, 'attendanceRecap'])->name('attendance-recap.page');
 });
 
 Route::middleware(['auth', 'role:pegawai'])->prefix('pegawai')->name('pegawai.')->group(function () {
@@ -144,24 +153,3 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
 Route::redirect('/employee/dashboard', '/pegawai/dashboard');
 Route::redirect('/employee/absen', '/pegawai/absen');
 Route::redirect('/employee/profile', '/pegawai/profile');
-
-// Finance Routes
-Route::get('/finance/dashboard', function () {
-    return view('finance.dashboard'); 
-});
-
-Route::get('/finance/komponen-gaji', function () {
-    return view('finance.komponen_gaji'); 
-});
-
-Route::get('/finance/tarif-potongan', function () {
-    return view('finance.tarif_potongan'); 
-});
-
-Route::get('/finance/payroll', function () {
-    return view('finance.payroll'); 
-});
-
-Route::get('/finance/rekap-kehadiran', function () {
-    return view('finance.rekap_kehadiran'); 
-});

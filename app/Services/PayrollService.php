@@ -12,6 +12,7 @@ use App\Models\PayrollDeduction;
 use App\Models\PayrollOvertime;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollStatusHistory;
+use App\Models\SalaryComponent;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -45,8 +46,12 @@ class PayrollService
     public function generateForEmployee(PayrollPeriod $period, Employee $employee): Payroll
     {
         $periodKey = sprintf('%04d-%02d', $period->year, $period->month);
-        $baseSalary = (int) ($employee->jobClass?->min_salary ?? 0);
-        $allowance = (int) ($employee->jobClass?->default_allowance ?? 0);
+        $salaryComponent = SalaryComponent::where('employee_id', $employee->id)
+            ->where('period', $periodKey)
+            ->first();
+
+        $baseSalary = (int) ($salaryComponent?->base_salary ?? $employee->jobClass?->min_salary ?? 0);
+        $allowance = (int) ($salaryComponent?->fixed_allowance ?? $employee->jobClass?->default_allowance ?? 0);
 
         $approvedOvertimes = OvertimeRequest::query()
             ->where('employee_id', $employee->id)
@@ -61,13 +66,15 @@ class PayrollService
             ->whereBetween('attendance_date', [$period->start_date, $period->end_date])
             ->sum('late_minutes');
 
-        $lateDeduction = $lateMinutes * 1000;
+        $lateDeduction = (int) (($salaryComponent?->late_deduction ?? 0) > 0 ? $salaryComponent->late_deduction : ($lateMinutes * 1000));
         $manualDeductions = (int) EmployeeDeduction::where('employee_id', $employee->id)
             ->where('period', $periodKey)
             ->sum('amount');
-        $bpjsHealth = (int) round($baseSalary * 0.01);
-        $bpjsEmployment = (int) round($baseSalary * 0.02);
-        $pph21 = $baseSalary >= 8000000 ? 50000 : 0;
+        $bpjsHealth = (int) (($salaryComponent?->bpjs_health_deduction ?? 0) > 0 ? $salaryComponent->bpjs_health_deduction : $this->bpjsHealthEmployeeDeduction($baseSalary + $allowance));
+        $bpjsEmployment = (int) (($salaryComponent?->bpjs_employment_deduction ?? 0) > 0 ? $salaryComponent->bpjs_employment_deduction : $this->bpjsEmploymentEmployeeDeduction($baseSalary + $allowance));
+        $pph21 = (int) (($salaryComponent?->pph21_deduction ?? 0) > 0 ? $salaryComponent->pph21_deduction : $this->monthlyPph21Deduction($baseSalary + $allowance + $overtimePay));
+        $manualDeductions += (int) ($salaryComponent?->loan_deduction ?? 0)
+            + (int) ($salaryComponent?->other_deduction ?? 0);
         $totalDeductions = $bpjsHealth + $bpjsEmployment + $pph21 + $lateDeduction + $manualDeductions;
         $grossSalary = $baseSalary + $allowance + $overtimePay;
 
@@ -88,6 +95,12 @@ class PayrollService
                     'formula' => 'take_home_pay = base_salary + fixed_allowance + overtime_pay - total_deductions',
                     'late_minutes' => $lateMinutes,
                     'approved_overtime_only' => true,
+                    'salary_source' => $salaryComponent ? 'salary_components' : 'job_class_default',
+                    'statutory_rules' => [
+                        'bpjs_health_employee' => '1% x min(upah, 12.000.000)',
+                        'bpjs_employment_employee' => 'JHT 2% + JP 1%',
+                        'pph21' => 'Simplified annual Pasal 17 UU HPP with PTKP TK/0',
+                    ],
                 ],
             ]
         );
@@ -183,5 +196,57 @@ class PayrollService
                 'description' => 'Potongan otomatis payroll.',
             ]);
         }
+    }
+
+    private function bpjsHealthEmployeeDeduction(int $monthlyWage): int
+    {
+        return (int) round(min($monthlyWage, 12_000_000) * 0.01);
+    }
+
+    private function bpjsEmploymentEmployeeDeduction(int $monthlyWage): int
+    {
+        $jhtEmployee = $monthlyWage * 0.02;
+        $jpEmployee = $monthlyWage * 0.01;
+
+        return (int) round($jhtEmployee + $jpEmployee);
+    }
+
+    private function monthlyPph21Deduction(int $monthlyGross): int
+    {
+        $annualGross = $monthlyGross * 12;
+        $jobExpense = min((int) round($annualGross * 0.05), 6_000_000);
+        $ptkpTk0 = 54_000_000;
+        $taxableIncome = max(0, $annualGross - $jobExpense - $ptkpTk0);
+        $annualTax = $this->progressiveAnnualTax($taxableIncome);
+
+        return (int) round($annualTax / 12);
+    }
+
+    private function progressiveAnnualTax(int $taxableIncome): int
+    {
+        $brackets = [
+            [60_000_000, 0.05],
+            [250_000_000, 0.15],
+            [500_000_000, 0.25],
+            [5_000_000_000, 0.30],
+            [PHP_INT_MAX, 0.35],
+        ];
+
+        $remaining = $taxableIncome;
+        $previousLimit = 0;
+        $tax = 0;
+
+        foreach ($brackets as [$limit, $rate]) {
+            if ($remaining <= 0) {
+                break;
+            }
+
+            $taxableAtBracket = min($remaining, $limit - $previousLimit);
+            $tax += $taxableAtBracket * $rate;
+            $remaining -= $taxableAtBracket;
+            $previousLimit = $limit;
+        }
+
+        return (int) round($tax);
     }
 }

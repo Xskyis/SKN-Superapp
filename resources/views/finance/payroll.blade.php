@@ -2,255 +2,210 @@
 
 @section('title', 'Payroll - SKN Superapp')
 
+@php
+    $periodLabel = \Carbon\Carbon::createFromFormat('Y-m', $period)->translatedFormat('F Y');
+@endphp
+
 @section('content')
-<div class="flex flex-col h-full gap-6">
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 shrink-0">
+<div class="max-w-7xl mx-auto space-y-6">
+    <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
-            <h1 class="text-2xl md:text-3xl font-bold text-ink mb-1">Payroll</h1>
-            <p class="text-muted text-sm">Proses & finalisasi penggajian periode Okt 2023.</p>
+            <p class="text-xs font-black uppercase tracking-[0.24em] text-brand-600 mb-2">Payroll Processing</p>
+            <h1 class="text-3xl font-black text-ink tracking-tight">Payroll</h1>
+            <p class="text-muted mt-1">Satu tempat untuk set komponen gaji, generate payroll, cek THP, dan finalisasi.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <div class="relative">
-                <select class="bg-surface border border-hairline rounded-xl py-2 pl-4 pr-10 text-sm font-semibold focus:ring-2 focus:ring-brand-500 outline-none transition-shadow text-ink appearance-none cursor-pointer">
-                    <option>Okt 2023</option>
-                    <option>Sep 2023</option>
-                </select>
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
-            </div>
-            <button class="bg-surface border border-brand-200 hover:bg-brand-50 text-brand-700 px-4 py-2 rounded-xl text-sm font-bold transition-colors shadow-sm flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                Ekspor Laporan
-            </button>
-            <button class="bg-[#0F2A54] hover:bg-[#0F2A54]/90 text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors shadow-sm flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                Finalisasi Massal
-            </button>
+            <form method="GET" action="{{ route('finance.payroll.page') }}">
+                <input type="month" name="period" value="{{ $period }}" onchange="this.form.submit()" class="bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm font-bold text-ink outline-none focus:ring-2 focus:ring-brand-600">
+            </form>
+            <a href="{{ route('api.finance.exports.payroll', ['period' => $period]) }}" class="bg-surface border border-brand-200 hover:bg-brand-50 text-brand-700 px-5 py-2.5 rounded-xl text-sm font-black transition shadow-sm">Export CSV</a>
         </div>
     </div>
 
-    <!-- Summary Stats -->
-    <div class="flex flex-col lg:flex-row items-center gap-2 lg:gap-4 shrink-0">
-        <div class="bg-surface border border-hairline rounded-2xl p-5 flex-1 w-full shadow-sm">
-            <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">TOTAL GAJI POKOK</div>
-            <div class="flex items-end gap-3">
-                <div class="text-2xl font-bold text-ink num">Rp1.240,5jt</div>
-                <div class="flex items-center gap-1 text-emerald-600 text-xs font-bold mb-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
-                    2,4%
-                </div>
+    <section class="bg-surface rounded-2xl border border-hairline shadow-sm p-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="rounded-2xl bg-canvas p-4">
+                <div class="text-[10px] font-black text-brand-600 uppercase tracking-widest mb-1">Langkah 1</div>
+                <div class="font-black text-ink">Pilih Pegawai</div>
+                <p class="text-xs text-muted mt-1">Klik Detail pada row pegawai.</p>
+            </div>
+            <div class="rounded-2xl bg-canvas p-4">
+                <div class="text-[10px] font-black text-brand-600 uppercase tracking-widest mb-1">Langkah 2</div>
+                <div class="font-black text-ink">Set & Generate</div>
+                <p class="text-xs text-muted mt-1">Atur gaji aktual lalu generate payroll pegawai itu.</p>
+            </div>
+            <div class="rounded-2xl bg-canvas p-4">
+                <div class="text-[10px] font-black text-brand-600 uppercase tracking-widest mb-1">Langkah 3</div>
+                <div class="font-black text-ink">Cek & Finalisasi</div>
+                <p class="text-xs text-muted mt-1">Cek THP dan kunci slip dari halaman detail.</p>
             </div>
         </div>
-        
-        <div class="hidden lg:flex items-center justify-center text-muted shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-        </div>
+    </section>
 
-        <div class="bg-surface border border-hairline rounded-2xl p-5 flex-1 w-full shadow-sm relative overflow-hidden">
-            <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">TOTAL HONOR LEMBUR</div>
-            <div class="flex items-end gap-3 mb-1">
-                <div class="text-2xl font-bold text-ink num">Rp158,2jt</div>
-                <div class="flex items-center gap-1 text-emerald-600 text-xs font-bold mb-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
-                    12,1%
-                </div>
+    <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-surface rounded-2xl p-5 border border-hairline shadow-sm">
+            <p class="text-xs text-muted font-bold uppercase tracking-widest mb-2">Gaji Pokok</p>
+            <p class="text-2xl font-black num">Rp{{ number_format($stats['total_base_salary'], 0, ',', '.') }}</p>
+        </div>
+        <div class="bg-surface rounded-2xl p-5 border border-hairline shadow-sm">
+            <p class="text-xs text-muted font-bold uppercase tracking-widest mb-2">Honor Lembur</p>
+            <p class="text-2xl font-black num">Rp{{ number_format($stats['total_overtime_pay'], 0, ',', '.') }}</p>
+            <p class="text-[11px] text-muted mt-1">Approved HRD only</p>
+        </div>
+        <div class="bg-surface rounded-2xl p-5 border border-hairline shadow-sm">
+            <p class="text-xs text-muted font-bold uppercase tracking-widest mb-2">Potongan</p>
+            <p class="text-2xl font-black text-danger num">Rp{{ number_format($stats['total_deductions'], 0, ',', '.') }}</p>
+        </div>
+        <div class="bg-ink rounded-2xl p-5 border border-ink text-white shadow-sm">
+            <p class="text-xs text-white/70 font-bold uppercase tracking-widest mb-2">Take Home Pay</p>
+            <p class="text-2xl font-black num">Rp{{ number_format($stats['total_take_home_pay'], 0, ',', '.') }}</p>
+        </div>
+    </section>
+
+    <section class="bg-surface border border-hairline rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-5 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="text-[10px] font-black uppercase tracking-widest text-brand-600">Daftar Penggajian</div>
+                <h2 class="text-lg font-black text-ink">1 Row Pegawai, Semua Proses di Detail</h2>
+                <p class="text-sm text-muted">Halaman ini hanya daftar ringkas. Set gaji, generate, dan finalisasi dilakukan di detail pegawai.</p>
             </div>
-            <div class="text-[10px] text-muted italic">hanya pengajuan disetujui</div>
+            <span class="text-xs font-black text-muted uppercase tracking-widest">{{ $employees->count() }} pegawai aktif ditampilkan</span>
         </div>
-
-        <div class="hidden lg:flex items-center justify-center text-muted shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg>
-        </div>
-
-        <div class="bg-surface border border-hairline rounded-2xl p-5 flex-1 w-full shadow-sm">
-            <div class="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">TOTAL POTONGAN</div>
-            <div class="flex items-end gap-3">
-                <div class="text-2xl font-bold text-danger num">Rp95,3jt</div>
-                <div class="flex items-center gap-1 text-emerald-600 text-xs font-bold mb-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m19 12-7 7-7-7"/><path d="M12 5v14"/></svg>
-                    1,2%
-                </div>
-            </div>
-        </div>
-
-        <div class="hidden lg:flex items-center justify-center text-muted shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/></svg>
-        </div>
-
-        <div class="bg-[#0F2A54] border border-[#0F2A54] rounded-2xl p-5 flex-1 w-full shadow-md text-white relative overflow-hidden">
-            <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="absolute -right-6 -bottom-6 text-white/5 pointer-events-none"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-            <div class="text-[10px] font-bold text-white/70 uppercase tracking-widest mb-1 relative z-10">TOTAL THP</div>
-            <div class="text-2xl font-bold num relative z-10">Rp1.303,4jt</div>
-        </div>
-    </div>
-
-    <!-- Payroll Table -->
-    <div class="bg-surface border border-hairline rounded-2xl flex-1 overflow-hidden flex flex-col shadow-sm min-h-[400px]">
-        <div class="px-6 py-5 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
-            <h2 class="text-lg font-bold text-ink">Pemrosesan Payroll</h2>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-bold">
-                <span class="w-2 h-2 rounded-full bg-brand-600"></span>
-                Otomatisasi Aktif
-            </div>
-        </div>
-
-        <div class="overflow-x-auto flex-1">
-            <table class="w-full text-left border-collapse min-w-[1000px]">
-                <thead class="bg-canvas sticky top-0 z-10 border-b border-hairline">
-                    <tr class="text-[11px] font-bold text-muted uppercase tracking-widest">
-                        <th class="py-4 px-6">PEGAWAI</th>
-                        <th class="py-4 px-6 text-center">GAJI POKOK</th>
-                        <th class="py-4 px-6 text-center">LEMBUR</th>
-                        <th class="py-4 px-6 text-center">POTONGAN</th>
-                        <th class="py-4 px-6 text-center">THP</th>
-                        <th class="py-4 px-6 text-center">STATUS</th>
-                        <th class="py-4 px-6 text-right">AKSI</th>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[980px] text-left">
+                <thead class="bg-canvas border-b border-hairline">
+                    <tr class="text-[11px] font-black text-muted uppercase tracking-widest">
+                        <th class="py-4 px-6">Pegawai</th>
+                        <th class="py-4 px-6">Kelas Jabatan</th>
+                        <th class="py-4 px-6">Rentang HRD</th>
+                        <th class="py-4 px-6 text-right">THP</th>
+                        <th class="py-4 px-6 text-center">Status</th>
+                        <th class="py-4 px-6 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="text-sm divide-y divide-hairline">
-                    <!-- Row 1 -->
-                    <tr class="hover:bg-canvas/50 transition-colors group">
-                        <td class="py-4 px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                    BS
-                                </div>
-                                <div>
-                                    <div class="font-semibold text-ink">Budi Santoso</div>
-                                    <div class="text-[11px] text-muted mt-0.5">Staff IT</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-6 text-center text-ink font-medium num">5.000.000</td>
-                        <td class="py-4 px-6 text-center text-brand-600 font-medium num">+500.000</td>
-                        <td class="py-4 px-6 text-center text-danger font-medium num">-100.000</td>
-                        <td class="py-4 px-6 text-center text-ink font-bold num">5.400.000</td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-ink/10 text-muted">
-                                DRAFT
-                            </span>
-                        </td>
-                        <td class="py-4 px-6 text-right">
-                            <button class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm">
-                                Finalisasi
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Row 2 -->
-                    <tr class="hover:bg-canvas/50 transition-colors group">
-                        <td class="py-4 px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                    SA
-                                </div>
-                                <div>
-                                    <div class="font-semibold text-ink">Siti Aminah</div>
-                                    <div class="text-[11px] text-muted mt-0.5">HR Specialist</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-6 text-center text-ink font-medium num">7.000.000</td>
-                        <td class="py-4 px-6 text-center text-brand-600 font-medium num">+200.000</td>
-                        <td class="py-4 px-6 text-center text-ink font-medium num">0</td>
-                        <td class="py-4 px-6 text-center text-ink font-bold num">7.200.000</td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100">
-                                FINAL
-                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                            </span>
-                        </td>
-                        <td class="py-4 px-6 text-right">
-                            <button class="text-muted hover:text-brand-600 transition-colors p-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Row 3 -->
-                    <tr class="hover:bg-canvas/50 transition-colors group">
-                        <td class="py-4 px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                    AW
-                                </div>
-                                <div>
-                                    <div class="font-semibold text-ink">Aditya Wijaya</div>
-                                    <div class="text-[11px] text-muted mt-0.5">Finance</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-6 text-center text-ink font-medium num">6.500.000</td>
-                        <td class="py-4 px-6 text-center text-brand-600 font-medium num">+800.000</td>
-                        <td class="py-4 px-6 text-center text-danger font-medium num">-200.000</td>
-                        <td class="py-4 px-6 text-center text-ink font-bold num">7.100.000</td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100">
-                                FINAL
-                                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                            </span>
-                        </td>
-                        <td class="py-4 px-6 text-right">
-                            <button class="text-muted hover:text-brand-600 transition-colors p-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                            </button>
-                        </td>
-                    </tr>
-                    <!-- Row 4 -->
-                    <tr class="hover:bg-canvas/50 transition-colors group">
-                        <td class="py-4 px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold text-sm shrink-0">
-                                    DK
-                                </div>
-                                <div>
-                                    <div class="font-semibold text-ink">Dedi Kusnandar</div>
-                                    <div class="text-[11px] text-muted mt-0.5">Maintenance</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-4 px-6 text-center text-ink font-medium num">4.500.000</td>
-                        <td class="py-4 px-6 text-center text-brand-600 font-medium num">+1.000.000</td>
-                        <td class="py-4 px-6 text-center text-danger font-medium num">-500.000</td>
-                        <td class="py-4 px-6 text-center text-ink font-bold num">5.000.000</td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest bg-ink/10 text-muted">
-                                DRAFT
-                            </span>
-                        </td>
-                        <td class="py-4 px-6 text-right">
-                            <button class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm">
-                                Finalisasi
-                            </button>
-                        </td>
-                    </tr>
+                <tbody class="divide-y divide-hairline text-sm">
+                    @forelse ($employees as $employee)
+                        @php $employeePayroll = $employee->payrolls->first(); @endphp
+                        <tr class="hover:bg-canvas/50">
+                            <td class="py-4 px-6">
+                                <div class="font-black text-ink">{{ $employee->name }}</div>
+                                <div class="text-xs text-muted font-semibold">{{ $employee->nik }} - {{ $employee->department?->name ?? '-' }}</div>
+                            </td>
+                            <td class="py-4 px-6 font-bold">{{ $employee->jobClass?->name ?? '-' }}</td>
+                            <td class="py-4 px-6 num">Rp{{ number_format($employee->jobClass?->min_salary ?? 0, 0, ',', '.') }} - Rp{{ number_format($employee->jobClass?->max_salary ?? 0, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-right font-black num">Rp{{ number_format($employeePayroll?->take_home_pay ?? 0, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-center">
+                                @if (! $employeePayroll)
+                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-black bg-gray-100 text-muted">Belum Generate</span>
+                                @elseif ($employeePayroll->status === 'final')
+                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700">Final</span>
+                                @else
+                                    <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-50 text-amber-700">Draft</span>
+                                @endif
+                            </td>
+                            <td class="py-4 px-6 text-right">
+                                <a href="{{ route('finance.salary-components.detail', ['employee' => $employee, 'period' => $period]) }}" class="inline-flex px-3 py-2 rounded-lg bg-brand-600 text-white text-xs font-black hover:bg-brand-700">Detail</a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="px-6 py-10 text-center text-muted font-semibold">Belum ada pegawai aktif.</td></tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
-        
-        <!-- Pagination Footer -->
-        <div class="px-6 py-4 border-t border-hairline flex items-center justify-between bg-surface shrink-0">
-            <span class="text-sm text-muted">Menampilkan <span class="font-bold text-ink">4</span> dari <span class="font-bold text-ink">128</span> pegawai</span>
-            <div class="flex items-center gap-1">
-                <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-hairline text-muted hover:bg-canvas transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-brand-600 text-white font-semibold text-sm shadow-sm">
-                    1
-                </button>
-                <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-hairline text-muted hover:bg-canvas hover:text-ink transition-colors font-semibold text-sm">
-                    2
-                </button>
-                <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-hairline text-muted hover:bg-canvas hover:text-ink transition-colors font-semibold text-sm">
-                    3
-                </button>
-                <span class="px-1 text-muted text-sm">...</span>
-                <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-hairline text-muted hover:bg-canvas hover:text-ink transition-colors font-semibold text-sm">
-                    32
-                </button>
-                <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-hairline text-muted hover:bg-canvas transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
+    </section>
+
+    <section class="bg-surface border border-hairline rounded-2xl shadow-sm overflow-hidden hidden">
+        <div class="px-6 py-5 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <div class="text-[10px] font-black uppercase tracking-widest text-brand-600">Langkah 2 & 3 - Generate dan Finalisasi</div>
+                <h2 class="text-lg font-black text-ink">Pemrosesan Payroll</h2>
+                <p class="text-sm text-muted">Rumus: gaji pokok + tunjangan + honor lembur - potongan = THP.</p>
+            </div>
+            <div class="flex gap-2 text-xs font-black">
+                <span class="rounded-full bg-emerald-50 text-emerald-700 px-3 py-1">{{ $stats['final_count'] }} Final</span>
+                <span class="rounded-full bg-amber-50 text-amber-700 px-3 py-1">{{ $stats['draft_count'] }} Draft</span>
             </div>
         </div>
-    </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[1080px] text-left">
+                <thead class="bg-canvas border-b border-hairline">
+                    <tr class="text-[11px] font-black text-muted uppercase tracking-widest">
+                        <th class="py-4 px-6">Pegawai</th>
+                        <th class="py-4 px-6 text-right">Gaji Pokok</th>
+                        <th class="py-4 px-6 text-right">Tunjangan</th>
+                        <th class="py-4 px-6 text-right">Lembur</th>
+                        <th class="py-4 px-6 text-right">Potongan</th>
+                        <th class="py-4 px-6 text-right">THP</th>
+                        <th class="py-4 px-6 text-center">Status</th>
+                        <th class="py-4 px-6 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline text-sm">
+                    @forelse ($payrolls as $payroll)
+                        <tr class="hover:bg-canvas/50 transition" id="payroll-{{ $payroll->id }}">
+                            <td class="py-4 px-6">
+                                <div class="font-black text-ink">{{ $payroll->employee?->name ?? '-' }}</div>
+                                <div class="text-xs text-muted font-semibold">{{ $payroll->employee?->nik }} - {{ $payroll->employee?->department?->name ?? '-' }}</div>
+                            </td>
+                            <td class="py-4 px-6 text-right num font-bold">Rp{{ number_format($payroll->base_salary, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-right num font-bold">Rp{{ number_format($payroll->fixed_allowance, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-right num font-bold text-brand-600">Rp{{ number_format($payroll->overtime_pay, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-right num font-bold text-danger">-Rp{{ number_format($payroll->total_deductions, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-right num font-black text-ink">Rp{{ number_format($payroll->take_home_pay, 0, ',', '.') }}</td>
+                            <td class="py-4 px-6 text-center">
+                                <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-black uppercase {{ $payroll->status === 'final' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ $payroll->status }}</span>
+                            </td>
+                            <td class="py-4 px-6 text-right">
+                                <div class="flex justify-end items-center gap-2">
+                                    <a href="{{ route('finance.salary-components.detail', ['employee' => $payroll->employee_id, 'period' => $period]) }}" class="px-3 py-1.5 rounded-lg border border-hairline text-xs font-black text-ink hover:bg-canvas">Detail</a>
+                                    @if ($payroll->status !== 'final')
+                                        <button class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-black hover:bg-brand-700" data-finalize-url="{{ route('api.finance.payrolls.finalize', $payroll) }}">Finalisasi</button>
+                                    @else
+                                        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-black">Terkunci</span>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-6 py-12 text-center">
+                                <div class="text-lg font-black text-ink">Belum ada payroll</div>
+                                <p class="text-sm text-muted mt-1">Generate payroll untuk menarik gaji pokok, lembur approved HRD, dan potongan absensi.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($payrolls->hasPages())
+            <div class="px-6 py-4 border-t border-hairline">
+                {{ $payrolls->links() }}
+            </div>
+        @endif
+    </section>
 </div>
+
+<script>
+    document.querySelectorAll('[data-finalize-url]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            if (!confirm('Finalisasi payroll ini? Nilai gaji akan dikunci sebagai slip periode ini.')) return;
+
+            const oldText = button.textContent;
+            button.disabled = true;
+            button.textContent = 'Memproses...';
+
+            try {
+                await window.axios.post(button.dataset.finalizeUrl);
+                window.location.reload();
+            } catch (error) {
+                alert(error.response?.data?.message || 'Finalisasi payroll gagal.');
+                button.disabled = false;
+                button.textContent = oldText;
+            }
+        });
+    });
+</script>
 @endsection

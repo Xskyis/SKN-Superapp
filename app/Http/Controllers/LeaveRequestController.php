@@ -31,7 +31,7 @@ class LeaveRequestController extends Controller
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
             'reason' => ['required', 'string'],
-            'attachment' => ['nullable', 'file', 'max:5120'],
+            'attachment' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
 
         $attachmentPath = isset($data['attachment'])

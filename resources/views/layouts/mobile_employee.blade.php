@@ -16,10 +16,11 @@
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 100;
+            z-index: 9999;
             width: calc(100% - 32px);
             max-width: 480px;
             margin-bottom: max(16px, env(safe-area-inset-bottom, 16px));
+            pointer-events: none;
         }
 
         .nav-pill {
@@ -33,10 +34,12 @@
                 0 0 0 0.5px rgba(255,255,255,0.08);
             border-radius: 32px;
             padding: 10px 16px;
-            display: flex;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            justify-content: space-between;
+            gap: 10px;
             transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: auto;
         }
 
         .nav-item {
@@ -52,6 +55,8 @@
             text-decoration: none;
             position: relative;
             min-width: 64px;
+            z-index: 2;
+            pointer-events: auto;
         }
 
         .nav-item.active {
@@ -86,6 +91,8 @@
             transform: translateY(-10px);
             text-decoration: none;
             flex-shrink: 0;
+            z-index: 3;
+            pointer-events: auto;
         }
 
         .absen-btn-wrapper:hover .absen-btn,
@@ -230,9 +237,6 @@
                 <span class="nav-item-label">Beranda</span>
             </a>
 
-            <!-- Spacer -->
-            <div class="flex-1"></div>
-
             <!-- Center Absen Button -->
             <a href="{{ route('pegawai.absen') }}" class="absen-btn-wrapper">
                 <div class="absen-btn">
@@ -252,9 +256,6 @@
                 </div>
                 <span class="absen-label">Absen</span>
             </a>
-
-            <!-- Spacer -->
-            <div class="flex-1"></div>
 
             <!-- Profile -->
             <a href="{{ route('pegawai.profile') }}" class="nav-item {{ request()->is('pegawai/profile') ? 'active' : '' }}">
