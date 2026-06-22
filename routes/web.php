@@ -136,3 +136,53 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
         Route::patch('/{user}/status', [UserController::class, 'updateStatus'])->name('status');
     });
 });
+
+Route::get('/hrd/absensi', function () {
+    return view('hrd.absensi'); 
+});
+
+Route::get('/hrd/kelas-jabatan', function () {
+    return view('hrd.kelas_jabatan'); 
+});
+
+Route::get('/hrd/verifikasi-pengajuan', function () {
+    return view('hrd.verifikasi_pengajuan'); 
+});
+
+Route::get('/hrd/penugasan', function () {
+    return view('hrd.penugasan'); 
+});
+
+Route::get('/hrd/pengumuman', function () {
+    return view('hrd.pengumuman'); 
+});
+
+Route::get('/hrd/pengaturan', function () {
+    return view('hrd.pengaturan'); 
+});
+
+// Employee Routes
+Route::get('/employee/dashboard', function () {
+    return view('employee.dashboard'); 
+});
+
+// Finance Routes
+Route::get('/finance/dashboard', function () {
+    return view('finance.dashboard'); 
+});
+
+Route::get('/finance/komponen-gaji', function () {
+    return view('finance.komponen_gaji'); 
+});
+
+Route::get('/finance/tarif-potongan', function () {
+    return view('finance.tarif_potongan'); 
+});
+
+Route::get('/finance/payroll', function () {
+    return view('finance.payroll'); 
+});
+
+Route::get('/finance/rekap-kehadiran', function () {
+    return view('finance.rekap_kehadiran'); 
+});
