@@ -138,3 +138,24 @@ Route::get('/hrd/pengaturan', function () {
 Route::get('/employee/dashboard', function () {
     return view('employee.dashboard'); 
 });
+
+// Finance Routes
+Route::get('/finance/dashboard', function () {
+    return view('finance.dashboard'); 
+});
+
+Route::get('/finance/komponen-gaji', function () {
+    return view('finance.komponen_gaji'); 
+});
+
+Route::get('/finance/tarif-potongan', function () {
+    return view('finance.tarif_potongan'); 
+});
+
+Route::get('/finance/payroll', function () {
+    return view('finance.payroll'); 
+});
+
+Route::get('/finance/rekap-kehadiran', function () {
+    return view('finance.rekap_kehadiran'); 
+});
