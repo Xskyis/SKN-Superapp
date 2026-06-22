@@ -23,4 +23,9 @@ class LeaveRequest extends Model
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
+
+    public function histories()
+    {
+        return $this->hasMany(LeaveRequestStatusHistory::class);
+    }
 }

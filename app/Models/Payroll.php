@@ -10,6 +10,7 @@ class Payroll extends Model
 
     protected $casts = [
         'calculation_snapshot' => 'array',
+        'generated_at' => 'datetime',
         'finalized_at' => 'datetime',
     ];
 
@@ -31,6 +32,11 @@ class Payroll extends Model
     public function deductions()
     {
         return $this->hasMany(PayrollDeduction::class);
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(PayrollStatusHistory::class);
     }
 
     public function finalizedBy()

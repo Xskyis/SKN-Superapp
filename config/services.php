@@ -28,6 +28,13 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    'face' => [
+        'url' => env('FACE_API_URL', env('AI_SERVICE_URL')),
+        'key' => env('FACE_API_KEY', env('AI_SERVICE_API_KEY')),
+        'timeout' => env('FACE_API_TIMEOUT', 15),
+        'threshold' => env('FACE_MATCH_THRESHOLD', env('AI_FACE_THRESHOLD', 70)),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
