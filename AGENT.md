@@ -92,7 +92,7 @@
 
 | Role | Boleh BUAT | Boleh LIHAT | Boleh PUTUSKAN |
 |---|---|---|---|
-| `pegawai` | Absensi, Pengajuan (cuti/sakit/lembur) | Komponen gaji sendiri, status pengajuan, penugasan, pengumuman | hanya data dirinya |
+| `pegawai` | Absensi, Pengajuan (izin/cuti/sakit/lembur) | Komponen gaji sendiri, status pengajuan, penugasan, pengumuman | hanya data dirinya |
 | `hrd` | Pegawai, Kelas Jabatan, Penugasan, Pengumuman | Semua absensi & pengajuan, Dashboard HRD | **Verifikasi pengajuan (setuju/tolak)**, koreksi absensi |
 | `keuangan` | Komponen gaji, tarif lembur, potongan | Rekap kehadiran (read-only), Dashboard Keuangan | **Set nominal gaji & potongan**, finalisasi THP |
 
@@ -111,7 +111,7 @@ TAHAP 0  HRD buat Kelas Jabatan → daftar Pegawai (NIK, nama, foto referensi wa
          embedding 512-d disimpan di employees.face_embedding
 TAHAP 1  Pegawai login → Absensi: [GPS dalam radius] + [verifikasi wajah live]
          → status: TEPAT WAKTU / TERLAMBAT / TUGAS LUAR
-TAHAP 2  Pegawai ajukan Cuti / Sakit (lampiran) / Lembur (jam) → status PENDING
+TAHAP 2  Pegawai ajukan Izin / Cuti / Sakit (lampiran) / Lembur (jam) → status PENDING
 TAHAP 3  HRD verifikasi → DISETUJUI / DITOLAK   (GATE wajib)
 TAHAP 4  Keuangan: THP = Gaji Pokok + Honor Lembur(disetujui) − Potongan
 TAHAP 5  Dashboard HRD (rekap hadir/izin/cuti/tugas luar) + Dashboard Keuangan
@@ -119,6 +119,8 @@ TAHAP 5  Dashboard HRD (rekap hadir/izin/cuti/tugas luar) + Dashboard Keuangan
 ```
 
 **GATE KRITIS (Tahap 3):** Lembur yang BELUM disetujui HRD **TIDAK BOLEH** masuk hitungan Keuangan. Ini syarat eksplisit. Jangan pernah hitung honor lembur dari pengajuan berstatus `PENDING`/`DITOLAK`.
+
+**TUGAS LUAR:** status `TUGAS_LUAR` harus punya sumber yang jelas: berasal dari penugasan aktif yang dibuat HRD, atau dari koreksi/verifikasi HRD atas absensi di luar radius. Jangan otomatis menganggap semua lokasi di luar radius sebagai tugas luar; jika tidak ada penugasan/verifikasi, tandai sebagai anomali untuk ditinjau HRD.
 
 ---
 
@@ -158,12 +160,12 @@ Gunakan migration Laravel. Nama tabel saran:
 - `roles`, `permissions`, `model_has_roles` — dari spatie.
 - `job_classes` — kelas jabatan: nama, `min_salary`, `max_salary`, tunjangan.
 - `employees` — `nik`, `name`, `department`, `job_class_id`, `work_location` (lat/lng + radius), `status`, **`face_embedding` (JSON / vector 512-float dari buffalo_l)**, `ref_photo_url`.
-- `attendances` — `employee_id`, `date`, `check_in`, `check_out`, `lat`, `lng`, `status` (TEPAT_WAKTU/TERLAMBAT/TUGAS_LUAR), **`face_similarity` (cosine score)**, `is_anomaly`.
-- `leaves` — pengajuan cuti/sakit: `type`, `start_date`, `end_date`, `reason`, `attachment_url`, `status` (PENDING/DISETUJUI/DITOLAK), `verified_by`, `verified_at`.
+- `attendances` — `employee_id`, `date`, `check_in`, `check_out`, `lat`, `lng`, `status` (TEPAT_WAKTU/TERLAMBAT/IZIN/CUTI/SAKIT/TUGAS_LUAR), **`face_similarity` (cosine score)**, `assignment_id` nullable, `is_anomaly`.
+- `leave_requests` — pengajuan izin/cuti/sakit: `type` (IZIN/CUTI/SAKIT), `start_date`, `end_date`, `reason`, `attachment_url`, `status` (PENDING/DISETUJUI/DITOLAK), `verified_by`, `verified_at`.
 - `overtimes` — `employee_id`, `date`, `start_time`, `end_time`, `hours`, `status`, `verified_by`, `verified_at`.
 - `salary_components` — per pegawai/periode: gaji pokok, tunjangan, potongan-potongan (BPJS, PPh21, telat, pinjaman).
 - `payrolls` — hasil kalkulasi per pegawai per periode: `base_salary`, `overtime_pay`, `deductions`, `take_home_pay`, `status` (DRAFT/FINAL).
-- `assignments` (penugasan) & `announcements` (pengumuman).
+- `assignments` (penugasan, termasuk tugas luar) & `announcements` (pengumuman).
 - `audit_logs` (opsional bonus) — actor, action, entity, before/after, timestamp.
 
 > `face_embedding` boleh disimpan sebagai kolom JSON (array 512 float). Jika ingin lebih rapi, aktifkan ekstensi `pgvector` di Neon dan pakai tipe `vector(512)` + operator cosine bawaan — opsional, jangan jadi blocker.
@@ -172,8 +174,8 @@ Gunakan migration Laravel. Nama tabel saran:
 
 ## 10. State Machine (status — jangan dilanggar)
 
-- **Absensi:** `Belum Absen → (GPS+wajah OK) → TEPAT_WAKTU | TERLAMBAT | TUGAS_LUAR`; gagal → ulang.
-- **Pengajuan:** `PENDING → DISETUJUI | DITOLAK`. Hanya `DISETUJUI` berdampak ke gaji.
+- **Absensi:** `Belum Absen → (GPS+wajah OK) → TEPAT_WAKTU | TERLAMBAT | TUGAS_LUAR`; gagal → ulang. `TUGAS_LUAR` butuh assignment aktif atau koreksi HRD.
+- **Pengajuan izin/cuti/sakit/lembur:** `PENDING → DISETUJUI | DITOLAK`. Hanya `DISETUJUI` berdampak ke dashboard/gaji.
 - **Penggajian:** `DRAFT (auto) → FINAL (Keuangan finalisasi) → slip PDF terbit`.
 
 Status hanya maju, tidak mundur sembarangan. Catat siapa & kapan setiap perubahan status (untuk integritas & audit).
@@ -221,11 +223,14 @@ Status hanya maju, tidak mundur sembarangan. Catat siapa & kapan setiap perubaha
 
 ## 13. Fitur Bonus (kerjakan HANYA setelah 8 fitur wajib 100%)
 
-Prioritas (effort rendah, dampak demo tinggi):
-1. **Ekspor slip gaji PDF** (DomPDF) — kop perusahaan, rincian Gaji Pokok + Honor Lembur − Potongan = THP.
-2. **Anomaly detection absensi** (rule-based) — flag absen di luar radius / jam tak wajar / lompatan lokasi → badge merah di Dashboard HRD; set `attendances.is_anomaly`.
+Sesuai soal, bonus/pembeda yang boleh dikerjakan setelah MVP:
+1. **Anomaly detection absensi** (rule-based) — flag absen di luar radius / jam tak wajar / lompatan lokasi → badge merah di Dashboard HRD; set `attendances.is_anomaly`.
+2. **Notifikasi status** — pemberitahuan sederhana untuk pengajuan disetujui/ditolak dan payroll final.
+3. **Ekspor slip gaji/rekap PDF/Excel** — PDF slip gaji via DomPDF; Excel/CSV untuk rekap absensi atau payroll jika waktu cukup.
+4. **Grafik trend** — tren hadir/izin/cuti/tugas luar dan komposisi beban gaji.
+5. **Audit log** — actor, action, entity, before/after, timestamp untuk perubahan penting.
 
-Skip dulu: notifikasi, audit log UI, grafik tren tambahan (kecuali sisa waktu).
+Prioritas demo: anomaly detection + slip PDF lebih dulu, lalu grafik trend/notifikasi/audit log jika waktu cukup.
 
 ---
 
@@ -262,122 +267,35 @@ Skip dulu: notifikasi, audit log UI, grafik tren tambahan (kecuali sisa waktu).
 5. CRUD Kelas Jabatan → CRUD Pegawai (Rantai A aktif).
 6. Registrasi pegawai panggil `/embed` → simpan `face_embedding`.
 7. Absensi: geofencing + capture webcam → kirim ke AI service → cosine match → status (fitur AI wajib).
-8. Pengajuan + verifikasi HRD (gate Tahap 3).
+8. Pengajuan izin/cuti/sakit/lembur + verifikasi HRD (gate Tahap 3).
 9. Engine penggajian → THP (Rantai B+C lengkap).
 10. Dashboard HRD + Keuangan + Chart.js.
 11. Seed 1.200 pegawai (setelah penggajian benar; embedding placeholder).
-12. Bonus: slip PDF, anomaly detection.
+12. Bonus: anomaly detection, notifikasi status, ekspor PDF/Excel, grafik trend, audit log.
 13. README + polish + code freeze + rehearsal demo.
 
 ---
 
-## 17. Design System (UI/UX — WAJIB dipatuhi)
+## 17. Definition of Done (cek sebelum bilang "selesai")
 
-> Vibe: **Modern Clean + Soft Minimal** (perpaduan Apple Health × Linear.app). Estetika kelas atas TAPI *grandma-proof usability*. Implementasi via Tailwind. Setiap layar HARUS konsisten dengan token di bawah.
-
-### 17.1 Color Tokens (HEX presisi — jangan improvisasi warna)
-
-```css
-:root {
-  --brand-600:#0E7C86;  /* Primary teal: tombol, link, active state */
-  --brand-700:#0A5E66;  /* Hover/pressed */
-  --brand-50: #E6F4F5;  /* Tint: chip aktif, highlight lembut */
-  --ink-700:  #1E2A32;  /* Teks utama (bukan #000) */
-  --accent-500:#3B82F6; /* Accent biru: data viz sekunder, info */
-  --bg:       #F7F9FA;  /* Canvas app (bukan putih murni) */
-  --surface:  #FFFFFF;  /* Kartu solid, area teks & angka */
-  --hairline: #E3E8EC;  /* Border 1px */
-  --muted:    #5B6B76;  /* Label sekunder/helper */
-  /* Semantic — SELALU dipasangkan dengan ikon + label (colorblind-safe) */
-  --success:#2E7D5B;  /* Tepat Waktu (✓) */
-  --warning:#B7791F;  /* Pending (⚠) — amber tua, BUKAN kuning neon */
-  --danger: #C0392B;  /* Telat/Tolak (⏰/✕) — merah-bata */
-  --info:   #2563EB;  /* Tugas Luar (📍) */
-  --radius:20px;
-}
-```
-- Dark mode (opsional desktop): `--bg:#0F1518`, `--surface:#161F24`, teks `#E8EDF0`, primary `#16A6B3`.
-- **Aturan a11y:** jangan pernah membedakan status HANYA dengan warna — wajib warna **+ ikon + teks** (triple cue). Badan teks & angka harus di `--surface` solid (target WCAG AA/AAA).
-
-### 17.2 Typography — **Inter** (Google Font)
-- Satu font untuk semua: **Inter**. Body **min 16px** di mobile.
-- Angka penting (slip gaji, dashboard, jam, NIK) WAJIB pakai tabular + slashed zero:
-  ```css
-  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 1;}
-  ```
-- Skala: Display/jam 48–56px·700 · H1 24·700 · H2 18·600 · Body 16·400 · Label 13·500 · Nominal THP 32·700+tnum.
-
-### 17.3 Functional Glassmorphism (Dos & Don'ts)
-```css
-.glass{ /* light: floating card & modal */
-  background:rgba(255,255,255,.62);
-  backdrop-filter:blur(16px) saturate(160%);
-  -webkit-backdrop-filter:blur(16px) saturate(160%); /* wajib Safari iOS */
-  border:1px solid rgba(255,255,255,.55);
-  box-shadow:0 8px 32px rgba(14,124,134,.10),0 1px 2px rgba(30,42,50,.06);
-  border-radius:20px;
-}
-.glass-dark{ /* HUD kamera di atas video gelap */
-  background:rgba(18,26,30,.45);
-  backdrop-filter:blur(20px) saturate(120%);
-  border:1px solid rgba(255,255,255,.18);
-  border-radius:24px;
-}
-```
-- ✅ BOLEH: floating action card, modal konfirmasi, camera HUD overlay, bottom nav floating, toast.
-- ❌ HARAM: badan teks panjang, **tabel & angka nominal**, form input, glass-di-atas-glass, background halaman penuh.
-- **Performa HP low-end:** maksimal 2–3 elemen glass terlihat bersamaan (backdrop-filter berat di GPU).
-- Aturan emas: **kaca = chrome (kontrol mengambang); konten (teks/angka/tabel) = solid surface.**
-
-### 17.4 Mobile — Halaman Absensi & Face Scan (Pegawai)
-- **Thumb zone:** jam digital raksasa + status geofencing di ATAS (zona lihat); tombol **"MULAI ABSEN"** full-width, tinggi ≥64px, radius 20px, teal primary, di SEPARUH BAWAH (zona tekan). Satu aksi dominan per layar. Target sentuh ≥48px.
-- Status geofencing = kartu `.glass` (pin + check hijau + "Di Area Pabrik" + akurasi GPS).
-- **Camera HUD face scan** (state machine — wajib jelas untuk pekerja non-tech):
-  | State | Oval | Teks HUD | Feedback |
-  |---|---|---|---|
-  | Cari wajah | abu putus-putus | "Posisikan wajah di oval" | — |
-  | Terdeteksi | kuning solid, pulse | "Tahan… memindai 🔍" | getar pendek |
-  | Proses AI | teal + partikel berputar | "Memverifikasi identitas…" | — |
-  | Berhasil | hijau + ✓ | "Wajah cocok ✓ — Tepat Waktu" | getar 200ms + ding |
-  | Gagal | merah + ✕, shake | "Wajah tidak cocok, coba lagi" | getar ganda |
-  - Oval (bukan kotak) + glow + partikel = sinyal universal "AI sedang memindai". Teks HUD ≥18px putih di `.glass-dark`.
-
-### 17.5 Desktop — Dashboard Take-Home Pay (Keuangan)
-- Layout: sidebar filter kiri · area utama tengah · panel detail/slip kanan. Grid 12 kolom.
-- **Glanceable cards = persamaan rantai data:** 4 kartu sejajar dengan operator besar di antaranya → `GAJI POKOK + HONOR LEMBUR − POTONGAN = TAKE-HOME PAY`. Tiap kartu kecil cantumkan SUMBER ("dari kelas jabatan", "disetujui HRD") untuk buktikan rantai terikat.
-- Kartu **THP = bintang**: border teal tebal, sedikit lebih besar, subtle glow. Angka 28–32px·700·tabular.
-- Warna kartu: Pokok netral, Lembur accent biru, Potongan merah-bata, THP teal.
-- **Penempatan tombol (anti-misclick):** "Export" & "Approve All" di top-right TAPI dipisah jarak ≥24px + warna beda. "Approve All" WAJIB modal konfirmasi `.glass` berisi ringkasan dampak (jumlah pegawai + total Rp). Aksi destruktif sembunyikan di menu `⋮`.
-- Tabel: solid surface, sticky header, zebra halus, angka rata-kanan tabular-nums. JANGAN beri glass pada tabel.
-
-### 17.6 Component Library (rekomendasi cepat)
-- **Stack React:** shadcn/ui (kerangka + modal + form) + **Tremor** (dashboard & chart) + util `.glass` sendiri.
-- **Stack Laravel + Livewire (proyek ini):** **DaisyUI + Preline** (Tailwind murni, tanpa React) + **Chart.js** untuk grafik. Theming DaisyUI di-set ke token teal di §17.1.
-- Jangan tulis CSS glassmorphism/tabel dari nol — pakai util `.glass` (§17.3) + komponen library.
-
-### 17.7 Tailwind config (drop-in)
-```js
-// tailwind.config.js — extend.colors
-colors:{ brand:{50:'#E6F4F5',600:'#0E7C86',700:'#0A5E66'}, accent:'#3B82F6',
-  ink:'#1E2A32', surface:'#FFFFFF', canvas:'#F7F9FA', hairline:'#E3E8EC', muted:'#5B6B76',
-  success:'#2E7D5B', warning:'#B7791F', danger:'#C0392B', info:'#2563EB' }
-// fontFamily.sans: ['Inter','system-ui','sans-serif']; borderRadius.DEFAULT:'20px'
-```
-
----
-
-## 18. Definition of Done (cek sebelum bilang "selesai")
+### MVP Wajib
 
 - [ ] 3 role login & akses sesuai matriks RBAC.
 - [ ] CRUD Kelas Jabatan & Pegawai jalan, gaji pokok mengikuti kelas.
 - [ ] AI service (FastAPI buffalo_l) hidup di HF Space, `/embed` balikkan 512-d.
 - [ ] Registrasi pegawai menyimpan embedding referensi.
 - [ ] Absensi: GPS radius + cosine match (buffalo_l) + status benar + tersimpan DB.
-- [ ] Pengajuan → verifikasi HRD → hanya `DISETUJUI` masuk gaji.
+- [ ] Pengajuan izin/cuti/sakit/lembur → verifikasi HRD → hanya `DISETUJUI` masuk dashboard/gaji.
 - [ ] THP terhitung otomatis & dapat ditelusuri ke sumber data.
 - [ ] Dashboard HRD & Keuangan tampil data real (1.200 pegawai).
-- [ ] Slip gaji PDF + anomaly flag tampil.
 - [ ] Web app ter-deploy publik (Laravel Cloud) + AI service publik (HF Space).
 - [ ] README lengkap dengan akun demo, asumsi, URL web & Space.
-- [ ] UI patuh Design System §17: token warna teal, Inter+tabular-nums, glass hanya di floating/modal/HUD, kontras WCAG terjaga.
 - [ ] Commit history logis sepanjang 24 jam.
+
+### Bonus Pembeda
+
+- [ ] Anomaly detection absensi tampil.
+- [ ] Notifikasi status tampil.
+- [ ] Ekspor slip gaji/rekap PDF atau Excel tersedia.
+- [ ] Grafik trend tampil.
+- [ ] Audit log perubahan penting tersedia.
