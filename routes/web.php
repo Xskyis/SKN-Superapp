@@ -113,3 +113,7 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
 Route::get('/hrd/absensi', function () {
     return view('hrd.absensi'); 
 });
+
+Route::get('/hrd/kelas-jabatan', function () {
+    return view('hrd.kelas_jabatan'); 
+});
