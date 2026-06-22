@@ -13,6 +13,27 @@ class EmployeeDashboardController extends Controller
 {
     public function index(Request $request)
     {
+        $data = $this->pageData($request);
+
+        return view('employee.dashboard', $data);
+    }
+
+    public function attendance(Request $request)
+    {
+        $data = $this->pageData($request);
+
+        return view('employee.absen', $data);
+    }
+
+    public function profile(Request $request)
+    {
+        $data = $this->pageData($request);
+
+        return view('employee.profile', $data);
+    }
+
+    private function pageData(Request $request): array
+    {
         $employee = $request->user()->employee?->load(['department', 'jobClass', 'workLocation']);
         abort_if(! $employee, 404, 'Profil pegawai tidak ditemukan.');
 
@@ -52,7 +73,7 @@ class EmployeeDashboardController extends Controller
             ->limit(2)
             ->get();
 
-        return view('employee.dashboard', compact(
+        return compact(
             'employee',
             'todayAttendance',
             'recentAttendances',
@@ -60,6 +81,6 @@ class EmployeeDashboardController extends Controller
             'overtimeRequests',
             'latestPayroll',
             'announcements'
-        ));
+        );
     }
 }

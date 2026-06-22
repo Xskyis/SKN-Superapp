@@ -219,8 +219,8 @@
     <div class="dynamic-island-nav">
         <div class="nav-pill">
             <!-- Beranda -->
-            <a href="{{ route('pegawai.dashboard') }}" class="nav-item {{ request()->is('pegawai/dashboard') || request()->is('pegawai/attendance') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="{{ request()->is('pegawai/dashboard') || request()->is('pegawai/attendance') ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="{{ route('pegawai.dashboard') }}" class="nav-item {{ request()->is('pegawai/dashboard') ? 'active' : '' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="{{ request()->is('pegawai/dashboard') ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
                 </svg>
                 <span class="nav-item-label">Beranda</span>
@@ -230,7 +230,7 @@
             <div class="flex-1"></div>
 
             <!-- Center Absen Button -->
-            <a href="#absen-wajah" class="absen-btn-wrapper">
+            <a href="{{ route('pegawai.absen') }}" class="absen-btn-wrapper">
                 <div class="absen-btn">
                     <div class="absen-btn-glow"></div>
                     <div class="absen-ring"></div>
@@ -253,8 +253,8 @@
             <div class="flex-1"></div>
 
             <!-- Profile -->
-            <a href="/employee/profile" class="nav-item {{ request()->is('employee/profile') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="{{ request()->is('employee/profile') ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="{{ route('pegawai.profile') }}" class="nav-item {{ request()->is('pegawai/profile') ? 'active' : '' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="{{ request()->is('pegawai/profile') ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                 </svg>
                 <span class="nav-item-label">Profil</span>

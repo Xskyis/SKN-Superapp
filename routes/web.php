@@ -33,7 +33,7 @@ Route::get('/', function () {
     return match (true) {
         auth()->user()->hasRole('hrd') => redirect('/hrd/dashboard'),
         auth()->user()->hasRole('keuangan') => redirect('/finance/dashboard'),
-        default => redirect('/pegawai/attendance'),
+        default => redirect('/pegawai/dashboard'),
     };
 });
 
@@ -79,7 +79,9 @@ Route::middleware(['auth', 'role:keuangan'])->prefix('finance')->name('finance.'
 
 Route::middleware(['auth', 'role:pegawai'])->prefix('pegawai')->name('pegawai.')->group(function () {
     Route::get('/dashboard', [EmployeeDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/attendance', [EmployeeDashboardController::class, 'index'])->name('attendance');
+    Route::get('/absen', [EmployeeDashboardController::class, 'attendance'])->name('absen');
+    Route::get('/profile', [EmployeeDashboardController::class, 'profile'])->name('profile');
+    Route::redirect('/attendance', '/pegawai/absen')->name('attendance');
 });
 
 Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
@@ -140,6 +142,8 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
 });
 
 Route::redirect('/employee/dashboard', '/pegawai/dashboard');
+Route::redirect('/employee/absen', '/pegawai/absen');
+Route::redirect('/employee/profile', '/pegawai/profile');
 
 // Finance Routes
 Route::get('/finance/dashboard', function () {
