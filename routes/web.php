@@ -13,3 +13,7 @@ Route::get('/hrd/dashboard', function () {
 Route::get('/hrd/pegawai', function () {
     return view('hrd.pegawai');
 });
+
+Route::get('/hrd/absensi', function () {
+    return view('hrd.absensi'); 
+});
