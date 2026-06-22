@@ -100,6 +100,12 @@
 
                 <div class="flex items-center gap-3">
                     <img src="https://i.pravatar.cc/150?u=budi" alt="Budi Santoso" class="w-10 h-10 rounded-full border border-hairline object-cover">
+                    
+                    <div class="h-8 w-px bg-hairline"></div>
+                    
+                    <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="text-muted hover:text-danger p-2 rounded-xl hover:bg-canvas transition-colors" title="Keluar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    </button>
                 </div>
             </div>
         </header>
@@ -109,6 +115,11 @@
             @yield('content')
         </div>
     </main>
+
+    <!-- Logout Form -->
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+        @csrf
+    </form>
 
     <script>
         function toggleSidebar() {
