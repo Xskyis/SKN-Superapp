@@ -21,9 +21,7 @@
         <!-- Logo -->
         <div class="h-20 flex items-center px-6 border-b border-hairline">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8l-2-2Z"/></svg>
-                </div>
+                <img src="{{ asset('assets/logo_skn.webp') }}" alt="SKN Logo" class="h-12 w-auto object-contain drop-shadow-sm">
                 <div>
                     <h1 class="font-bold text-brand-600 leading-tight">SKN Superapp</h1>
                     <p class="text-xs text-muted font-medium">Enterprise HRIS</p>
@@ -42,7 +40,7 @@
                 Pegawai
             </a>
             <a href="/hrd/kelas-jabatan" class="flex items-center gap-3 px-3 py-2.5 {{ request()->is('hrd/kelas-jabatan') ? 'bg-brand-50 text-brand-600 font-bold' : 'text-muted hover:bg-canvas font-medium' }} rounded-xl transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 14s-1.5-2-4-2-4 2-4 2"/><circle cx="9" cy="9" r="2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
                 Kelas Jabatan
             </a>
             <a href="/hrd/absensi" class="flex items-center gap-3 px-3 py-2.5 {{ request()->is('hrd/absensi') ? 'bg-brand-50 text-brand-600 font-bold' : 'text-muted hover:bg-canvas font-medium' }} rounded-xl transition-colors">

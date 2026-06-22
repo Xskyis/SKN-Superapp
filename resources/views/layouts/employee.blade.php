@@ -20,9 +20,7 @@
         <!-- Logo -->
         <div class="h-20 flex items-center px-6 border-b border-hairline">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-brand-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8l-2-2Z"/></svg>
-                </div>
+                <img src="{{ asset('assets/logo_skn.webp') }}" alt="SKN Logo" class="h-12 w-auto object-contain drop-shadow-sm">
                 <div>
                     <h1 class="font-bold text-brand-600 leading-tight">SKN Superapp</h1>
                     <p class="text-xs text-muted font-medium">Enterprise HRIS</p>
