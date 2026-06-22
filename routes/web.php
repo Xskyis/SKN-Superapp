@@ -109,3 +109,7 @@ Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
         Route::patch('/{user}/status', [UserController::class, 'updateStatus'])->name('status');
     });
 });
+
+Route::get('/hrd/absensi', function () {
+    return view('hrd.absensi'); 
+});
