@@ -15,6 +15,7 @@ class JobClassController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate($this->rules());
+        $this->normalizeBoolean($data, 'is_active');
 
         return response()->json(['job_class' => JobClass::create($data)], 201);
     }
@@ -22,6 +23,7 @@ class JobClassController extends Controller
     public function update(Request $request, JobClass $jobClass)
     {
         $data = $request->validate($this->rules($jobClass->id));
+        $this->normalizeBoolean($data, 'is_active');
         $jobClass->update($data);
 
         return response()->json(['job_class' => $jobClass]);
@@ -29,7 +31,7 @@ class JobClassController extends Controller
 
     public function destroy(JobClass $jobClass)
     {
-        $jobClass->update(['is_active' => false]);
+        $jobClass->update(['is_active' => 'false']);
 
         return response()->json(['message' => 'Kelas jabatan dinonaktifkan.']);
     }
@@ -45,5 +47,12 @@ class JobClassController extends Controller
             'description' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
         ];
+    }
+
+    private function normalizeBoolean(array &$data, string $key): void
+    {
+        if (array_key_exists($key, $data)) {
+            $data[$key] = filter_var($data[$key], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
     }
 }

@@ -29,9 +29,9 @@ class EmployeeController extends Controller
             ->paginate($request->integer('per_page', 15));
 
         $masters = [
-            'departments' => Department::where('is_active', true)->orderBy('name')->get(),
-            'job_classes' => JobClass::where('is_active', true)->orderBy('name')->get(),
-            'work_locations' => WorkLocation::where('is_active', true)->orderBy('name')->get(),
+            'departments' => Department::where('is_active', 'true')->orderBy('name')->get(),
+            'job_classes' => JobClass::where('is_active', 'true')->orderBy('name')->get(),
+            'work_locations' => WorkLocation::where('is_active', 'true')->orderBy('name')->get(),
         ];
 
         if ($request->expectsJson()) {
@@ -52,7 +52,7 @@ class EmployeeController extends Controller
                     'name' => $data['name'],
                     'email' => $data['login_email'] ?? $data['email'],
                     'password' => Hash::make($data['password'] ?? 'password'),
-                    'is_active' => true,
+                    'is_active' => 'true',
                 ]);
                 $user->assignRole('pegawai');
             }

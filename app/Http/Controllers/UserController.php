@@ -17,6 +17,8 @@ class UserController extends Controller
     public function updateStatus(Request $request, User $user)
     {
         $data = $request->validate(['is_active' => ['required', 'boolean']]);
+        $data['is_active'] = filter_var($data['is_active'], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+
         $user->update($data);
 
         return response()->json(['message' => 'Status user diperbarui.', 'user' => $user->fresh()]);

@@ -61,6 +61,7 @@ class PayrollSetupController extends Controller
             'effective_until' => ['nullable', 'date', 'after_or_equal:effective_from'],
             'is_active' => ['nullable', 'boolean'],
         ]);
+        $this->normalizeBoolean($data, 'is_active');
         $data['created_by'] = $request->user()->id;
 
         return response()->json(['overtime_rate' => OvertimeRate::create($data)], 201);
@@ -84,6 +85,7 @@ class PayrollSetupController extends Controller
             'fixed_amount' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
+        $this->normalizeBoolean($data, 'is_active');
         $data['created_by'] = $request->user()->id;
 
         return response()->json(['deduction_type' => DeductionType::create($data)], 201);
@@ -117,5 +119,12 @@ class PayrollSetupController extends Controller
         );
 
         return response()->json(['employee_deduction' => $deduction]);
+    }
+
+    private function normalizeBoolean(array &$data, string $key): void
+    {
+        if (array_key_exists($key, $data)) {
+            $data[$key] = filter_var($data[$key], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
     }
 }
