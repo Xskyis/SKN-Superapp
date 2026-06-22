@@ -60,8 +60,10 @@ class AttendanceController extends Controller
                 'work_location_id' => $employee->work_location_id,
                 'assignment_id' => $assignment?->id,
                 'check_in_at' => $now,
-                'check_in_latitude' => $data['latitude'],
-                'check_in_longitude' => $data['longitude'],
+                'check_in_latitude' => $data['latitude'] ?? null,
+                'check_in_longitude' => $data['longitude'] ?? null,
+                'ip_address' => $request->ip(),
+                'location_name' => $this->fetchLocationName($request->ip()),
                 'distance_meters' => $distanceMeters,
                 'face_similarity' => $faceResult['similarity'],
                 'status' => $status,
@@ -139,6 +141,8 @@ class AttendanceController extends Controller
             'check_out_at' => now(),
             'check_out_latitude' => $data['latitude'],
             'check_out_longitude' => $data['longitude'],
+            'ip_address' => $request->ip(),
+            'location_name' => $attendance->location_name ?? $this->fetchLocationName($request->ip()),
             'distance_meters' => $locationResult['distance_meters'],
             'face_similarity' => $faceResult['similarity'],
             'is_face_verified' => DB::raw('true'),
@@ -214,6 +218,26 @@ class AttendanceController extends Controller
         abort_if($assignment->latitude === null || $assignment->longitude === null || $assignment->radius_meters === null, 422, 'Tugas luar belum memiliki titik geofence.');
 
         return $assignment;
+    }
+
+    private function fetchLocationName(?string $ip): ?string
+    {
+        if (empty($ip) || in_array($ip, ['127.0.0.1', '::1'])) {
+            return null;
+        }
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}");
+            if ($response->successful() && $response->json('status') === 'success') {
+                $city = $response->json('city');
+                $region = $response->json('regionName');
+                return $city . ($region ? ', ' . $region : '');
+            }
+        } catch (Throwable) {
+            return null;
+        }
+
+        return null;
     }
 
     private function faceThresholdPercent(): float

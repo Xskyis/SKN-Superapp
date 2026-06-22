@@ -8,6 +8,10 @@ class Department extends Model
 {
     protected $guarded = [];
 
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
     public function employees()
     {
         return $this->hasMany(Employee::class);
