@@ -50,6 +50,19 @@ class LeaveRequestController extends Controller
 
         $audit->record('leave_request.submitted', $leaveRequest, null, $leaveRequest->toArray());
 
+        $typeNames = ['permission' => 'Izin', 'leave' => 'Cuti', 'sick' => 'Sakit'];
+        $typeName = $typeNames[$data['type']] ?? 'Pengajuan';
+
+        $hrdUsers = \App\Models\User::role('hrd')->get();
+        foreach ($hrdUsers as $hrd) {
+            \App\Models\Notification::create([
+                'user_id' => $hrd->id,
+                'title' => 'Pengajuan ' . $typeName . ' Baru',
+                'message' => $employee->name . ' telah mengajukan ' . strtolower($typeName) . ' mulai tanggal ' . $data['start_date'] . '.',
+                'type' => 'leave_request',
+            ]);
+        }
+
         return response()->json(['message' => 'Pengajuan terkirim.', 'leave_request' => $leaveRequest], 201);
     }
 }

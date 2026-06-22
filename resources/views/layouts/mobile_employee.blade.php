@@ -208,10 +208,21 @@
 
         <div class="flex items-center gap-3">
             <!-- Notification Bell -->
-            <button class="relative w-9 h-9 rounded-full bg-canvas flex items-center justify-center text-muted hover:text-ink transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger rounded-full border-2 border-surface"></span>
-            </button>
+            <div class="relative group" id="notificationDropdownContainer">
+                <button id="notificationBtn" class="relative w-9 h-9 rounded-full bg-canvas flex items-center justify-center text-muted hover:text-ink transition-colors focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span id="notificationBadge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-danger rounded-full border-2 border-surface hidden"></span>
+                </button>
+                <div id="notificationMenu" class="fixed top-[72px] right-4 left-4 sm:absolute sm:top-auto sm:right-0 sm:left-auto sm:w-80 sm:mt-3 bg-surface border border-hairline rounded-xl shadow-2xl opacity-0 invisible transition-all duration-200 transform scale-95 sm:origin-top-right origin-top z-50">
+                    <div class="p-3 border-b border-hairline flex justify-between items-center bg-canvas rounded-t-xl">
+                        <h3 class="font-bold text-ink">Notifikasi</h3>
+                        <button id="markAllReadBtn" class="text-xs text-brand-600 hover:text-brand-700 font-medium hidden">Tandai semua dibaca</button>
+                    </div>
+                    <div id="notificationList" class="max-h-[60vh] overflow-y-auto">
+                        <div class="p-4 text-center text-sm text-muted">Memuat...</div>
+                    </div>
+                </div>
+            </div>
             <!-- Logout Button -->
             <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="w-9 h-9 rounded-full bg-canvas flex items-center justify-center text-muted hover:text-danger transition-colors" title="Keluar">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>

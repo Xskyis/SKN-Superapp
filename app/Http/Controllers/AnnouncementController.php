@@ -22,6 +22,37 @@ class AnnouncementController extends Controller
 
         $announcement = Announcement::create($data);
 
+        if ($announcement->is_active === 'true' || $announcement->is_active === true) {
+            $audience = $announcement->audience ?? 'all';
+            $users = collect();
+            if ($audience === 'all') {
+                $users = \App\Models\User::all();
+            } else {
+                $roleMap = ['employee' => 'pegawai', 'hrd' => 'hrd', 'finance' => 'keuangan'];
+                if (isset($roleMap[$audience])) {
+                    $users = \App\Models\User::role($roleMap[$audience])->get();
+                }
+            }
+
+            $notifications = [];
+            $now = now();
+            foreach ($users as $u) {
+                if ($u->id !== $request->user()->id) {
+                    $notifications[] = [
+                        'user_id' => $u->id,
+                        'title' => 'Pengumuman Baru',
+                        'message' => $announcement->title,
+                        'type' => 'announcement',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+            if (!empty($notifications)) {
+                \App\Models\Notification::insert($notifications);
+            }
+        }
+
         if (! $request->expectsJson()) {
             return redirect()->route('hrd.announcements.page')->with('success', 'Pengumuman dibuat.');
         }

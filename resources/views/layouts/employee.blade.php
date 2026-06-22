@@ -88,10 +88,21 @@
                     <button class="text-muted hover:text-ink transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
                     </button>
-                    <button class="text-muted hover:text-ink relative transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                        <span class="absolute top-0 right-0 w-2 h-2 bg-danger rounded-full border border-surface"></span>
-                    </button>
+                    <div class="relative group" id="notificationDropdownContainer">
+                        <button id="notificationBtn" class="text-muted hover:text-ink relative transition-colors focus:outline-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                            <span id="notificationBadge" class="absolute top-0 right-0 w-2 h-2 bg-danger rounded-full border border-surface hidden"></span>
+                        </button>
+                        <div id="notificationMenu" class="absolute right-0 mt-2 w-80 bg-surface border border-hairline rounded-xl shadow-lg opacity-0 invisible transition-all duration-200 transform scale-95 origin-top-right z-50">
+                            <div class="p-3 border-b border-hairline flex justify-between items-center bg-canvas rounded-t-xl">
+                                <h3 class="font-bold text-ink">Notifikasi</h3>
+                                <button id="markAllReadBtn" class="text-xs text-brand-600 hover:text-brand-700 font-medium hidden">Tandai semua dibaca</button>
+                            </div>
+                            <div id="notificationList" class="max-h-96 overflow-y-auto">
+                                <div class="p-4 text-center text-sm text-muted">Memuat...</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="h-8 w-px bg-hairline"></div>

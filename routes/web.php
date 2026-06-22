@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->prefix('api')->name('api.')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])->name('me');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
     Route::middleware('role:hrd')->prefix('hrd')->name('hrd.')->group(function () {

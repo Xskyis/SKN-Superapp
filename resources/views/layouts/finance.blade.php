@@ -60,9 +60,21 @@
             </div>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('finance.attendance-recap.page') }}" class="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-xl text-muted hover:text-ink hover:bg-canvas transition" title="Rekap kehadiran">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                </a>
+                <div class="relative group" id="notificationDropdownContainer">
+                    <button id="notificationBtn" class="hidden md:inline-flex items-center justify-center w-10 h-10 rounded-xl text-muted hover:text-ink hover:bg-canvas transition focus:outline-none relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span id="notificationBadge" class="absolute top-2 right-2 w-2 h-2 bg-danger rounded-full border border-surface hidden"></span>
+                    </button>
+                    <div id="notificationMenu" class="absolute right-0 mt-2 w-80 bg-surface border border-hairline rounded-xl shadow-lg opacity-0 invisible transition-all duration-200 transform scale-95 origin-top-right z-50">
+                        <div class="p-3 border-b border-hairline flex justify-between items-center bg-canvas rounded-t-xl">
+                            <h3 class="font-bold text-ink">Notifikasi</h3>
+                            <button id="markAllReadBtn" class="text-xs text-brand-600 hover:text-brand-700 font-medium hidden">Tandai semua dibaca</button>
+                        </div>
+                        <div id="notificationList" class="max-h-96 overflow-y-auto">
+                            <div class="p-4 text-center text-sm text-muted">Memuat...</div>
+                        </div>
+                    </div>
+                </div>
                 <div class="h-8 w-px bg-hairline hidden md:block"></div>
                 <div class="text-right hidden sm:block">
                     <div class="font-extrabold text-sm leading-tight text-ink">{{ auth()->user()->name ?? 'Admin Keuangan' }}</div>

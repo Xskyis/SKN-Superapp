@@ -55,6 +55,19 @@ class HrdVerificationController extends Controller
 
         $audit->record('leave_request.'.$status, $leaveRequest, $before, $leaveRequest->fresh()->toArray());
 
+        $typeNames = ['permission' => 'Izin', 'leave' => 'Cuti', 'sick' => 'Sakit'];
+        $typeName = $typeNames[$leaveRequest->type] ?? 'Pengajuan';
+        $statusText = $status === 'approved' ? 'Disetujui' : 'Ditolak';
+        
+        if ($leaveRequest->employee?->user_id) {
+            \App\Models\Notification::create([
+                'user_id' => $leaveRequest->employee->user_id,
+                'title' => 'Pengajuan ' . $typeName . ' ' . $statusText,
+                'message' => 'Pengajuan ' . strtolower($typeName) . ' Anda telah ' . strtolower($statusText) . ' oleh HRD.',
+                'type' => 'leave_status',
+            ]);
+        }
+
         if (! $request->expectsJson()) {
             return redirect()->route('hrd.verifications.page')->with('success', 'Pengajuan '.$status.'.');
         }
@@ -85,6 +98,17 @@ class HrdVerificationController extends Controller
         ]);
 
         $audit->record('overtime_request.'.$status, $overtimeRequest, $before, $overtimeRequest->fresh()->toArray());
+
+        $statusText = $status === 'approved' ? 'Disetujui' : 'Ditolak';
+        
+        if ($overtimeRequest->employee?->user_id) {
+            \App\Models\Notification::create([
+                'user_id' => $overtimeRequest->employee->user_id,
+                'title' => 'Pengajuan Lembur ' . $statusText,
+                'message' => 'Pengajuan lembur Anda telah ' . strtolower($statusText) . ' oleh HRD.',
+                'type' => 'overtime_status',
+            ]);
+        }
 
         if (! $request->expectsJson()) {
             return redirect()->route('hrd.verifications.page')->with('success', 'Lembur '.$status.'.');
