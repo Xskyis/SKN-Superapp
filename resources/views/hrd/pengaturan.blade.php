@@ -12,17 +12,7 @@
         </div>
     </div>
 
-    @if (session('success'))
-        <div class="rounded-2xl border border-green-100 bg-green-50 px-4 py-3 text-sm font-semibold text-success">
-            {{ session('success') }}
-        </div>
-    @endif
 
-    @if ($errors->any())
-        <div class="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-danger">
-            {{ $errors->first() }}
-        </div>
-    @endif
 
     <!-- Main Content Area -->
     <div class="flex flex-col md:flex-row gap-8 flex-1 min-h-0">
@@ -105,13 +95,13 @@
             </section>
 
             <!-- Lokasi Kerja & Geofencing Section -->
-            <section id="lokasi" class="bg-surface border border-hairline rounded-3xl p-6 md:p-8 shadow-sm">
+            <section id="lokasi" x-data="{ showLocationModal: false, initMap() { setTimeout(() => { window.initLeafletMap() }, 300) } }" class="bg-surface border border-hairline rounded-3xl p-6 md:p-8 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
                         <h2 class="text-xl font-bold text-ink mb-1">Lokasi Kerja & Geofencing</h2>
                         <p class="text-[13px] text-muted">Kelola area absensi resmi karyawan.</p>
                     </div>
-                    <button class="bg-brand-600 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-brand-700 transition-colors shadow-sm shrink-0">
+                    <button @click="showLocationModal = true; initMap()" class="bg-brand-600 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-brand-700 transition-colors shadow-sm shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         Tambah Lokasi
                     </button>
@@ -147,6 +137,156 @@
                         Simpan Perubahan
                     </button>
                 </div>
+
+                <!-- Modal Tambah Lokasi -->
+                <div x-show="showLocationModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" x-transition.opacity>
+                    <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" @click="showLocationModal = false"></div>
+                    <div class="relative bg-surface rounded-3xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]" x-transition.scale.origin.bottom>
+                        <div class="flex items-center justify-between p-6 border-b border-hairline">
+                            <div>
+                                <h3 class="text-lg font-bold text-ink">Tambah Lokasi Kerja Baru</h3>
+                                <p class="text-sm text-muted">Masukkan detail lokasi dan radius geofence.</p>
+                            </div>
+                            <button @click="showLocationModal = false" type="button" class="text-muted hover:text-ink hover:bg-canvas p-2 rounded-xl transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                        <div class="p-6 overflow-y-auto">
+                            <form id="formTambahLokasi" method="POST" action="{{ route('hrd.settings.locations.store') }}" class="space-y-5">
+                                @csrf
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Kode Lokasi</label>
+                                        <input type="text" name="code" required class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 font-semibold" placeholder="Contoh: HO-01">
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Nama Lokasi</label>
+                                        <input type="text" name="name" required class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 font-semibold" placeholder="Contoh: Head Office Jakarta">
+                                    </div>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Alamat Lengkap</label>
+                                    <textarea id="addressInput" name="address" rows="2" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 font-semibold" placeholder="Detail alamat..."></textarea>
+                                </div>
+                                
+                                <!-- Peta Interaktif -->
+                                <div class="space-y-1.5">
+                                    <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Pilih Lokasi di Peta</label>
+                                    <div id="map" class="w-full h-64 rounded-xl border border-hairline overflow-hidden z-10"></div>
+                                    <p class="text-xs text-muted">Cari nama jalan di kaca pembesar, atau geser pin/klik pada peta untuk mengisi kordinat otomatis.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Latitude</label>
+                                        <input type="number" id="latInput" step="any" name="latitude" required class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 font-semibold num" placeholder="-6.200000">
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Longitude</label>
+                                        <input type="number" id="lngInput" step="any" name="longitude" required class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 font-semibold num" placeholder="106.816666">
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Radius (Meter)</label>
+                                        <div class="relative">
+                                            <input type="number" name="radius_meters" required value="100" class="w-full bg-canvas border border-hairline rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500 font-semibold num">
+                                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted text-sm font-medium pointer-events-none">meter</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="p-6 border-t border-hairline bg-canvas flex justify-end gap-3 mt-auto">
+                            <button @click="showLocationModal = false" type="button" class="px-5 py-2.5 rounded-xl font-bold text-sm text-ink hover:bg-surface border border-hairline transition-colors">Batal</button>
+                            <button type="submit" form="formTambahLokasi" class="bg-brand-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-brand-700 transition-colors shadow-sm">Simpan Lokasi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaflet Dependencies & Init Script -->
+                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+                <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+                <style>
+                    /* Z-index fix for leaflet in modal */
+                    .leaflet-container { z-index: 10 !important; }
+                    .leaflet-control-geocoder-form input { color: #1e293b; }
+                </style>
+                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+                <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+                <script>
+                    let mapInstance = null;
+                    let markerInstance = null;
+
+                    window.initLeafletMap = function() {
+                        if (mapInstance !== null) {
+                            mapInstance.invalidateSize();
+                            return;
+                        }
+                        
+                        // Default koordinat: Monas, Jakarta
+                        const defaultLat = -6.1753924;
+                        const defaultLng = 106.8271528;
+
+                        mapInstance = L.map('map').setView([defaultLat, defaultLng], 15);
+
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            maxZoom: 19,
+                            attribution: '© OpenStreetMap'
+                        }).addTo(mapInstance);
+
+                        markerInstance = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(mapInstance);
+
+                        const latInput = document.getElementById('latInput');
+                        const lngInput = document.getElementById('lngInput');
+                        const addressInput = document.getElementById('addressInput');
+
+                        function updateInputs(lat, lng) {
+                            latInput.value = lat;
+                            lngInput.value = lng;
+                        }
+
+                        function reverseGeocode(lat, lng) {
+                            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                                .then(res => res.json())
+                                .then(data => {
+                                    if(data && data.display_name) {
+                                        addressInput.value = data.display_name;
+                                    }
+                                })
+                                .catch(err => console.error("Geocoding failed", err));
+                        }
+
+                        // Event drag marker
+                        markerInstance.on('dragend', function(e) {
+                            const position = markerInstance.getLatLng();
+                            updateInputs(position.lat, position.lng);
+                            reverseGeocode(position.lat, position.lng);
+                        });
+
+                        // Event click map
+                        mapInstance.on('click', function(e) {
+                            markerInstance.setLatLng(e.latlng);
+                            updateInputs(e.latlng.lat, e.latlng.lng);
+                            reverseGeocode(e.latlng.lat, e.latlng.lng);
+                        });
+
+                        // Geocoder Search
+                        const geocoder = L.Control.geocoder({
+                            defaultMarkGeocode: false
+                        })
+                        .on('markgeocode', function(e) {
+                            const center = e.geocode.center;
+                            mapInstance.setView(center, 16);
+                            markerInstance.setLatLng(center);
+                            updateInputs(center.lat, center.lng);
+                            addressInput.value = e.geocode.name;
+                        })
+                        .addTo(mapInstance);
+
+                        // Fix leaflet size issue in modals
+                        setTimeout(() => { mapInstance.invalidateSize(); }, 200);
+                    }
+                </script>
             </section>
 
             <!-- Aturan Kehadiran Section -->

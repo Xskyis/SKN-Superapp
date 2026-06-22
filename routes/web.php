@@ -72,6 +72,7 @@ Route::middleware(['auth', 'role:hrd'])->prefix('hrd')->name('hrd.')->group(func
     Route::patch('/pengumuman/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
     Route::delete('/pengumuman/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
     Route::get('/pengaturan', [HrdPageController::class, 'settings'])->name('settings.page');
+    Route::post('/pengaturan/lokasi', [HrdPageController::class, 'storeWorkLocation'])->name('settings.locations.store');
     Route::patch('/pengaturan/kehadiran', [HrdPageController::class, 'updateAttendanceSettings'])->name('settings.attendance.update');
 });
 
