@@ -7,7 +7,7 @@
 @source "../**/*.vue";
 
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
     --color-brand-50: #EDF2FE;
     --color-brand-600: #1E50F0; /* Primary */
     --color-brand-700: #163CBA; /* Primary Hover */
