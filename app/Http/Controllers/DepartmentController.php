@@ -22,7 +22,13 @@ class DepartmentController extends Controller
         ]);
         $this->normalizeBoolean($data, 'is_active');
 
-        return response()->json(['department' => Department::create($data)], 201);
+        $department = Department::create($data);
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.departments.page')->with('success', 'Departemen ditambahkan.');
+        }
+
+        return response()->json(['department' => $department], 201);
     }
 
     public function update(Request $request, Department $department)
@@ -37,12 +43,20 @@ class DepartmentController extends Controller
 
         $department->update($data);
 
+        if (! $request->expectsJson()) {
+            return redirect()->route('hrd.departments.page')->with('success', 'Departemen diperbarui.');
+        }
+
         return response()->json(['department' => $department]);
     }
 
     public function destroy(Department $department)
     {
         $department->update(['is_active' => 'false']);
+
+        if (! request()->expectsJson()) {
+            return redirect()->route('hrd.departments.page')->with('success', 'Departemen dinonaktifkan.');
+        }
 
         return response()->json(['message' => 'Departemen dinonaktifkan.']);
     }

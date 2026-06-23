@@ -39,6 +39,10 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 Pegawai
             </a>
+            <a href="/hrd/departemen" class="flex items-center gap-3 px-3 py-2.5 {{ request()->is('hrd/departemen') ? 'bg-brand-50 text-brand-600 font-bold' : 'text-muted hover:bg-canvas font-medium' }} rounded-xl transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="18" x="3" y="3" rx="1"/><rect width="8" height="12" x="13" y="9" rx="1"/></svg>
+                Departemen
+            </a>
             <a href="/hrd/kelas-jabatan" class="flex items-center gap-3 px-3 py-2.5 {{ request()->is('hrd/kelas-jabatan') ? 'bg-brand-50 text-brand-600 font-bold' : 'text-muted hover:bg-canvas font-medium' }} rounded-xl transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
                 Kelas Jabatan

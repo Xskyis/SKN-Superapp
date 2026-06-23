@@ -58,6 +58,10 @@ Route::middleware(['auth', 'role:hrd'])->prefix('hrd')->name('hrd.')->group(func
     Route::post('/kelas-jabatan', [JobClassController::class, 'store'])->name('job-classes.store');
     Route::patch('/kelas-jabatan/{jobClass}', [JobClassController::class, 'update'])->name('job-classes.update');
     Route::delete('/kelas-jabatan/{jobClass}', [JobClassController::class, 'destroy'])->name('job-classes.destroy');
+    Route::get('/departemen', [HrdPageController::class, 'departments'])->name('departments.page');
+    Route::post('/departemen', [DepartmentController::class, 'store'])->name('departments.store');
+    Route::patch('/departemen/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+    Route::delete('/departemen/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
     Route::get('/verifikasi-pengajuan', [HrdPageController::class, 'verifications'])->name('verifications.page');
     Route::post('/verifikasi-pengajuan/cuti/{leaveRequest}/approve', [HrdVerificationController::class, 'approveLeave'])->name('leave.approve');
     Route::post('/verifikasi-pengajuan/cuti/{leaveRequest}/reject', [HrdVerificationController::class, 'rejectLeave'])->name('leave.reject');

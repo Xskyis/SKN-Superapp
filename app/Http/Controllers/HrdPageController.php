@@ -49,6 +49,19 @@ class HrdPageController extends Controller
         return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AttendanceExport($request), 'rekap-absensi.xlsx');
     }
 
+    public function departments()
+    {
+        $departments = Department::withCount('employees')->orderBy('name')->get();
+        $stats = [
+            'total' => $departments->count(),
+            'assigned_employees' => Employee::whereNotNull('department_id')->count(),
+            'active_departments' => $departments->where('is_active', 'true')->count(),
+            'inactive_departments' => $departments->where('is_active', 'false')->count(),
+        ];
+
+        return view('hrd.departemen', compact('departments', 'stats'));
+    }
+
     public function jobClasses()
     {
         $jobClasses = JobClass::withCount('employees')->orderBy('min_salary')->get();

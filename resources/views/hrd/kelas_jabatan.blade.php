@@ -172,11 +172,11 @@
                                 <label class="text-[11px] font-bold text-muted uppercase tracking-widest">Level / Kode</label>
                                 <div class="relative">
                                     <select id="edit_code" name="code" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
-                                        <option value="L1">Level 1 (Staff)</option>
-                                        <option value="L2">Level 2</option>
-                                        <option value="L3">Level 3</option>
-                                        <option value="L4">Level 4</option>
-                                        <option value="L5">Level 5</option>
+                                        <option value="L1">Level 1 (Staff / Pelaksana)</option>
+                                        <option value="L2">Level 2 (Supervisor / Koordinator)</option>
+                                        <option value="L3">Level 3 (Asisten Manajer / Kepala Seksi)</option>
+                                        <option value="L4">Level 4 (Manajer / Kepala Departemen)</option>
+                                        <option value="L5">Level 5 (Senior Manajer / Direktur)</option>
                                     </select>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
                                 </div>
@@ -266,10 +266,10 @@
                         <select name="code" class="appearance-none w-full bg-surface border border-hairline rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-ink">
                             <option value="" disabled selected>Pilih Level</option>
                             <option value="L1">Level 1 (Staff)</option>
-                            <option value="L2">Level 2</option>
-                            <option value="L3">Level 3</option>
-                            <option value="L4">Level 4</option>
-                            <option value="L5">Level 5</option>
+                            <option value="L2">Level 2 (Supervisor)</option>
+                            <option value="L3">Level 3 (Asisten Manajer)</option>
+                            <option value="L4">Level 4 (Manajer)</option>
+                            <option value="L5">Level 5 (Senior Manajer)</option>
                         </select>
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none"><path d="m6 9 6 6 6-6"/></svg>
                     </div>
@@ -288,14 +288,11 @@
                     <h3 class="text-sm font-bold text-accent-500">Rentang Acuan Gaji</h3>
                 </div>
                 
-                <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-3 flex items-start gap-3">
+                {{-- <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-3 flex items-start gap-3">
                     <div class="text-accent-500 shrink-0 mt-0.5">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16v-4"/><path d="M12 8h.01"/><path d="M22 12A10 10 0 1 1 12 2a10 10 0 0 1 10 10Z"/></svg>
                     </div>
-                    <div class="text-xs text-accent-600 font-semibold leading-relaxed">
-                        Sesuai soal, HRD mengelola kelas jabatan dan rentang/tunjangan. Gaji pokok payroll final tetap dikunci di modul Keuangan.
-                    </div>
-                </div>
+                </div> --}}
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="space-y-1.5">
